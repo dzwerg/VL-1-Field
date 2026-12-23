@@ -71,3 +71,4 @@ run("g++","-m32","-std=c++14","-O2","-DOP1F_HOST","-ffreestanding","-nostdlib",
 emu = shutil.which("qemu-i386")
 run(*([emu] if emu else []),"build/card")
 print("32-bit card, controls, render events and op1f_more round trip OK")
+run(sys.executable, "tests/spectrum.py")

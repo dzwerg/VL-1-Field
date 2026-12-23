@@ -4,22 +4,25 @@
 
 ## Aufwand im Callback
 
-- Pro Stimme reserviert die Base vorab 64 Byte, also 384 Byte für sechs Stimmen. Die statischen Tabellen teilen sich alle Stimmen. Das Pack belegt 19.748 Byte für Code und Daten sowie 120 Byte BSS. Die Dateigröße enthält zusätzlich Header und Relokationsdaten.
+- Pro Stimme reserviert die Base vorab 64 Byte, also 384 Byte für sechs Stimmen. Die statischen Tabellen teilen sich alle Stimmen. Das Pack belegt 27.860 Byte für Code und Daten sowie 120 Byte BSS. Die Dateigröße enthält zusätzlich Header und Relokationsdaten.
 - Keine Allokation, Betriebssystemaufrufe, Logs, Dateizugriffe, Sperren, Gleitkommaoperationen oder variablen Divisionen in `dz_render`. Das erzeugte Blackfin-Assembly hat dort keinen Funktionsaufruf. Der Prolog sichert acht Wörter und reserviert weitere 52 Byte, zusammen 84 Byte bei einer API-Grenze von 1024 Byte.
-- Idle schreibt den Nullpuffer vor der Parametervorbereitung. Die innere Schleife führt zwei binäre Gate-Abfragen, eine RC-Aktualisierung, eine Kennlinienabfrage und die beiden rekursiven Filter aus. Inaktive LFOs entfallen. Electro teilt ein Steuerintervall am Oktavwechsel. Die Audioausgabe ist Q1.31.
+- Idle schreibt den Nullpuffer vor der Parametervorbereitung. Die innere Schleife nutzt entweder zwei binäre Gate-Abfragen mit RC-Aktualisierung oder für hohe Piano-Töne eine lineare Tabelleninterpolation mit RC-Rampe. Beide Pfade nutzen dieselbe Kennlinie und zwei rekursive Filter. Für die Bandbegrenzung wächst das Pack um 8.208 Byte. Der Stimmenspeicher bleibt gleich. Inaktive LFOs entfallen. Electro teilt ein Steuerintervall am Oktavwechsel. Die Audioausgabe ist Q1.31.
 - Die Card deklariert vorläufig 30.000 Zyklen pro Stimme. Sechs Aufrufe entsprächen bei diesem Ansatz 180.000 Zyklen. Das ist eine Planungsgröße. Die tatsächliche Laufzeit hängt unter anderem von Cache, Unterbrechungen, weiteren Packs, Tape und USB ab.
 
 ## Reproduzierbare Hostmessung
 
-`python field/tests/run.py ../open-field` nach dem Build. Debian 13, Intel Xeon Platinum 8573C, GCC 14.2, `-O2`, ohne Sanitizer. 50.000 Blöcke je Reihe, 128 Frames, Zustände fortlaufend. Aktiver Fall mit Electro 3, Sustain 9/9, Vibrato 9, Tremolo 1, hoher Clock und sechs verschiedenen Tonhöhen. Ein Block entspricht 1,451 ms Audio. CPU-Zeit mit `std::clock` über die gesamte Schleife inklusive Messaufwand. Die Wandzeit mit `steady_clock` umfasst pro Block alle beteiligten Stimmen des DSP-Kerns.
+Der Benchmark in `field/tests/dsp.cpp` läuft mit `python field/tests/run.py ../open-field`. Getestet wurde mit GCC 14.2 und `-O2` auf Debian 13, Intel Xeon Platinum 8573C, ohne Sanitizer. Der Vergleich nutzt denselben Benchmark mit `dsp.h` aus Pack 1 (`507a7f9`) und Pack 2 im Wechsel. Die Tabelle zeigt den Median aus sieben Läufen je Version mit je 50.000 Blöcken zu 128 Frames. Ein Block entspricht 1,451 ms Audio.
 
-| Stimmen | CPU je Stimme | CPU je Block | Wandzeit Median | p99 | Maximum |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 1 inaktiv | 74,8 ns | 74,8 ns | 41 ns | 45 ns | 99.240 ns |
-| 1 aktiv | 672,8 ns | 672,8 ns | 479 ns | 628 ns | 1.025.588 ns |
-| 6 aktiv | 627,7 ns | 3.766,3 ns | 2.753 ns | 18.579 ns | 1.096.994 ns |
+Für eine gleichmäßige Dauerlast verwendet der Test die Piano-Pulsform mit dem gehaltenen Code `00099500`, Ausgang 100 und Phasenschritten ab 500.000.000 mit 2.500.000 Abstand je Stimme. Das Werks-Piano würde während der Messung ausklingen. Die CPU-Zeit stammt aus `std::clock` über die gesamte Schleife inklusive Messaufwand. Die Wandzeit mit `steady_clock` umfasst pro Block alle beteiligten Stimmen des DSP-Kerns.
 
-Das sind Werte eines einzelnen Laufs auf einer gemeinsam genutzten VM. Die Spitzen enthalten Scheduling-Pausen. Ein früherer Lauf überschritt mit 3,67 ms Wandzeit die Blockdauer. Die Messung umfasst weder den Gerätemixer noch die Firmware. Eine Umrechnung dieser Werte in Blackfin-Zyklen wäre unzuverlässig.
+| Pack | Stimmen | CPU je Stimme | CPU je Block | Wandzeit je Block, Median |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 1 | 588,1 ns | 588,1 ns | 476 ns |
+| 2 | 1 | 531,2 ns | 531,2 ns | 434 ns |
+| 1 | 6 | 595,1 ns | 3.570,7 ns | 2.890 ns |
+| 2 | 6 | 520,3 ns | 3.121,5 ns | 2.507 ns |
+
+Die Kontrollmessung mit sechs Electro-3-Stimmen und beiden LFOs ergab 2.753 bzw. 2.760 ns mediane Wandzeit pro Block. Die gemeinsam genutzte VM zeigt starke Schwankungen und einzelne Pausen länger als die Blockdauer. Die Messung umfasst weder den Gerätemixer noch die Firmware. Eine Umrechnung in Blackfin-Zyklen wäre unzuverlässig.
 
 ## Noch ausstehende Messung am Gerät
 

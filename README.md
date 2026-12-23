@@ -2,7 +2,7 @@
 
 Nativer Synthesizer für [open-field](https://github.com/LaP0573/open-field) auf dem OP-1 Field. Der Port liegt vollständig unter [field/](field/). Die Desktop-Version bleibt unverändert.
 
-**Entwicklungsstand** · Blackfin-Build und Hosttests bestanden. Auf einem physischen OP-1 Field stehen die Tests noch aus, einschließlich der Lastgrenze mit sechs Stimmen.
+**Pack 2** reduziert das [Aliasing hoher Piano-Noten](field/TEST-REPORT.md#piano-über-den-gesamten-midi-bereich). Blackfin-Build und Hosttests sind bestanden. Hörtest und Lastmessung dieser Version auf dem OP-1 Field stehen aus.
 
 [Pack herunterladen](https://raw.githubusercontent.com/dzwerg/VL1-emulator/feature/vl1-field/field/dzvl1.pack) · [Spielanleitung und Build](field/README.md) · [Installation](field/INSTALLATION.md) · [Testbericht](field/TEST-REPORT.md)
 

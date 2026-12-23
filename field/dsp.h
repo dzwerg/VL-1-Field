@@ -94,6 +94,27 @@ struct Voice {
         return step + (int)(step >> 15) * q15;
     }
 
+    // Ramp the RC state over this control interval. Use the exponential
+    // solution averaged over the original Piano duty cycle, independent
+    // of oscillator phase, to avoid putting aliases back through the diode.
+    static int pianoSlope(int target, int c, int run) {
+        if (target <= c) return -((c * 109 + 524288) >> 20);
+        return (((target >> 5) * pianoDrive[run]) - ((c >> 5) * pianoLoss[run])) >> 15;
+    }
+
+    static int pianoPulse(const short* band, unsigned phase) {
+        const short* edge = band + (phase >> 24);
+        int frac = (phase >> 12) & 4095;
+        return edge[0] + (((edge[1]-edge[0]) * frac) >> 12);
+    }
+
+    // PluginVL1: 800 Hz low pass, then subtract 65 Hz low pass.
+    static int filter(int x, int& lp, int& hp, int gain) {
+        lp += (x - (lp >> 12)) * 227;
+        hp += ((lp - hp) >> 12) * 19;
+        return ((lp - hp) >> 4) * gain;
+    }
+
     void render(int* out, const int* d, const int* extra, unsigned step) {
         if (env.stage == Idle) {
             for (int i = 0; i < 128; ++i) out[i] = 0;
@@ -144,19 +165,31 @@ struct Voice {
             const int target = amp - 1006633; // diode drop 0.6 V / 5 V
             unsigned p = phase;
             int c = cap, lp = low, hp = dc;
-            for (int j = 0; j < run; ++j) {
-                // Two gate evaluations, one RC update. Coefficients from
-                // 3.3 uF, 600 / 33000 ohms and 88200 frames per second.
-                int gates = pulse[p >> 23] + pulse[(p + (inc >> 1)) >> 23];
-                p += inc;
-                int charge = gates && target > c ?
-                    ((((target-c) >> 5) * 6005) >> (17-gates)) : -((c * 109 + 524288) >> 20);
-                c += charge;
-                int x = curve[c >> 13] * gates;
-                // PluginVL1: 800 Hz low pass, then subtract 65 Hz low pass.
-                lp += (x - (lp >> 12)) * 227;
-                hp += ((lp - hp) >> 12) * 19;
-                out[i+j] = ((lp - hp) >> 4) * gain;
+            if (wave == 0 && inc >= (2u<<24)) {
+                const short* band = pianoBands + pianoOffset[inc >> 24];
+                // Effective sampling point of the original 16-tap average
+                // after the oversampled biquad's low-frequency group delay.
+                unsigned center = (inc >> 2) + (inc >> 4);
+                int slope = pianoSlope(target,c,run);
+                for (int j = 0; j < run; ++j) {
+                    int pulseQ14 = pianoPulse(band, p + center);
+                    p += inc;
+                    c += slope;
+                    int x = (curve[c >> 13] * pulseQ14) >> 13;
+                    out[i+j] = filter(x, lp, hp, gain);
+                }
+            } else {
+                for (int j = 0; j < run; ++j) {
+                    // Two gate evaluations, one RC update. Coefficients from
+                    // 3.3 uF, 600 / 33000 ohms and 88200 frames per second.
+                    int gates = pulse[p >> 23] + pulse[(p + (inc >> 1)) >> 23];
+                    p += inc;
+                    int charge = gates && target > c ?
+                        ((((target-c) >> 5) * 6005) >> (17-gates)) : -((c * 109 + 524288) >> 20);
+                    c += charge;
+                    int x = curve[c >> 13] * gates;
+                    out[i+j] = filter(x, lp, hp, gain);
+                }
             }
             phase = p;
             cap = c;

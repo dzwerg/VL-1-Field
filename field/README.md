@@ -2,7 +2,7 @@
 
 [dzvl1.pack](dzvl1.pack) ist eine native Synth-Engine für open-field, gebaut für das Profil OP-1 Field OS 1.7.3+0. Sie enthält fünf klassische VL1-Instrumente, den leeren ADSR-Speicher und zwölf neue Klänge. Die sieben Pulsformen und drei Electro-Varianten entstehen synthetisch. Die Engine braucht beim Spielen weder Samples noch einen Computer.
 
-**Noch ohne Gerätetest.** Vor dem Einsatz [Installation und Wiederherstellung](INSTALLATION.md) lesen. Für den ersten Versuch empfiehlt sich das Preset **piano**. Die Bank startet in Mono. Poly mit bis zu sechs Stimmen ist experimentell.
+**Pack 2** begrenzt die Obertöne der Piano-Pulsform in hohen Lagen. Der [Vergleich mit der Originalengine](TEST-REPORT.md#piano-über-den-gesamten-midi-bereich) umfasst alle 128 MIDI-Noten. Der Gerätetest dieser Version steht aus. Vor dem Einsatz [Installation und Wiederherstellung](INSTALLATION.md) lesen. Für den ersten Versuch empfiehlt sich das Preset **piano**. Die Bank startet in Mono. Poly mit bis zu sechs Stimmen ist experimentell.
 
 ## Spielen und Programmieren
 

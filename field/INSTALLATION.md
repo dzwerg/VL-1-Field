@@ -1,12 +1,12 @@
 # Installation von DZ VL1 FIELD
 
-**Noch ohne Hardwaretest.** Das Pack führt nativen Code auf dem Gerät aus. Fehler können den Start verhindern. Vorher Tapes, eigene Presets und vorhandene Packs sichern. Die inoffizielle Firmware birgt weitere Risiken einschließlich möglicher Geräteschäden und Garantieverlust. Es gelten die [Hinweise von open-field](https://github.com/LaP0573/open-field/blob/main/NOTICE.md).
+**Pack 2 wurde bisher nur am Rechner geprüft.** Das Pack führt nativen Code auf dem Gerät aus. Fehler können den Start verhindern. Vorher Tapes, eigene Presets und vorhandene Packs sichern. Die inoffizielle Firmware birgt weitere Risiken einschließlich möglicher Geräteschäden und Garantieverlust. Es gelten die [Hinweise von open-field](https://github.com/LaP0573/open-field/blob/main/NOTICE.md).
 
 ## Voraussetzungen und Installation
 
 1. Voraussetzung ist ein bereits eingerichtetes open-field für OS **1.7.3+0**, inklusive `base.pack`. Für diesen Build wurde die Symbolauflösung mit **Base 87, Release 0.57** geprüft. Die Engine braucht Level 10 und das ab Base 65 dokumentierte `op1f_more_1`. Wer noch die Originalfirmware einsetzt, sollte zunächst die [open-field-Anleitung](https://github.com/LaP0573/open-field/blob/main/docs/guide.md) lesen. Dieses Pack enthält keine Firmware.
 2. [dzvl1.pack](dzvl1.pack) über **Download raw file** beziehen. Größe und SHA-256 stehen im [Testbericht](TEST-REPORT.md). Die Datei gehört ausschließlich in den Ordner `packs/`. Niemals als Firmware flashen.
-3. Über USB verbinden. Shift + COM drücken und Shift beim Druck auf T4 halten, um den Disk-Modus zu öffnen. Die einzelne Datei neben `base.pack` in `packs/` kopieren. Keine zweite Version derselben Engine unter einem anderen Dateinamen mitladen.
+3. Über USB verbinden. Shift + COM drücken und Shift beim Druck auf T4 halten, um den Disk-Modus zu öffnen. Die einzelne Datei neben `base.pack` in `packs/` kopieren. Beim Wechsel von Pack 1 nur `packs/dzvl1.pack` ersetzen. Die Engine-ID, die Bank und das Presetformat bleiben gleich. Keine zweite Version derselben Engine unter einem anderen Dateinamen mitladen.
 4. Laufwerk sicher auswerfen, Disk-Modus verlassen und neu starten. Im Synth-Modus mit Shift + T1 nach `dzvl1` suchen. Bei direkter Engine-Wahl bleiben die Einstellungen des bisherigen T2-Moduls maßgeblich.
 5. Die Base legt die Sounds beim Start an. Für den Browser noch einmal neu starten. Mit Shift + 1–8 den Zielslot wählen, Blau auf `dzvl1` und Ocker auf `piano` stellen. Mit niedriger Abhörlautstärke beginnen.
 

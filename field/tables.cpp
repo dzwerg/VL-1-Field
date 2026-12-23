@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 #include <initializer_list>
+#include <cassert>
 
 template<class Fn>
 void table(const char* type, const char* name, int n, Fn value) {
@@ -26,6 +27,40 @@ int main() {
     table("unsigned char", "pulses", 7 * 512, [&](int i) {
         return wave[i / 512].Get()[i % 512];
     });
+    // Piano: one contiguous high interval in the original binary period.
+    // The interpolator in CVoice::Clock opens the audio gate one table
+    // cell before phase zero. The charge path sees the narrower pulse.
+    int width = 0;
+    while (width < 512 && wave[0].Get()[width]) ++width;
+    assert(width == 352);
+    for (int i=width; i<512; ++i) assert(!wave[0].Get()[i]);
+    const double duty = (width+1)/512.0, center = (width-1)/1024.0;
+    // step >> 24 selects a frequency interval of rate/256. Use its upper
+    // bound to limit harmonics to rate/4, also before a 2:1 decimation.
+    int offsets[256] = {}, bands[32] = {}, count = 0;
+    for (int i=2; i<256; ++i) {
+        int harmonics = 64/(i+1);
+        if (!count || bands[count-1] != harmonics) bands[count++] = harmonics;
+        offsets[i] = (count-1)*257;
+    }
+    table("unsigned short", "pianoOffset", 256, [&](int i) { return offsets[i]; });
+    table("short", "pianoBands", 257*count, [&](int i) {
+        double phase = (i%257)/256.0 - center, sample = duty;
+        for (int k=1; k<=bands[i/257]; ++k) {
+            double a = tau*k;
+            sample += (4/a)*std::sin(a*duty/2)*std::cos(a*phase);
+        }
+        assert(std::abs(sample)<1.5);
+        return sample*16384;
+    });
+    // Average RC drive and leakage per frame over 1..16 frames, Q20.
+    const double drive = (width/512.0)/(rate*600*3.3e-6);
+    const double loss = drive + (1-width/512.0)/(rate*33000*3.3e-6);
+    auto slope = [=](int n) {
+        return n ? (1-std::exp(-n*loss))*1048576/n : 0;
+    };
+    table("short", "pianoDrive", 17, [=](int n) { return slope(n)*drive/loss; });
+    table("short", "pianoLoss", 17, slope);
     table("int", "pitchShift", 7, [&](int i) { return std::log2(wave[i].GetPitchScale()); });
     table("unsigned char", "factory", kNumPrograms * 8, [](int i) {
         return 10 * gVL1Preset[i/8][i%8];

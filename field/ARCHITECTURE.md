@@ -20,7 +20,19 @@ Der Fork und [linuxmao-org/VL1-emulator](https://github.com/linuxmao-org/VL1-emu
 
 ### Bewusste Unterschiede
 
-Die Desktop-Voice interpoliert mit 16-facher Überabtastung und filtert die Teilsamples mit einem Biquad. Hier werden pro Frame zwei Pulszustände ausgewertet und die Kondensatorladung entsprechend gewichtet. Die RC-Stufe und beide Ausgangsfilter laufen einmal je Frame. Der separate Oversampling-Biquad entfällt. Modulatoren und Pegel werden spätestens alle 16 Frames aktualisiert. Obertonanteile, schnelle Übergänge und hohe Lagen können daher abweichen. Die Vibratotiefe bezieht sich auf den Testbetrieb der Original-Voice mit 88,2 kHz und Faktor 16.
+Die Desktop-Voice interpoliert mit 16-facher Überabtastung und filtert die Teilsamples mit einem Biquad. Für die meisten Wellenformen wertet der Port pro Frame zwei Pulszustände aus und gewichtet die Kondensatorladung entsprechend. Die RC-Stufe und beide Ausgangsfilter laufen einmal je Frame. Der separate Oversampling-Biquad entfällt. Modulatoren und Pegel werden spätestens alle 16 Frames aktualisiert. Die Vibratotiefe bezieht sich auf den Testbetrieb der Original-Voice mit 88,2 kHz und Faktor 16.
+
+### Bandbegrenzung der Piano-Pulsform ab Pack 2
+
+Ab 689,0625 Hz (bei neutraler Stimmung ab MIDI 77) nutzt die Piano-Pulsform einschließlich Electro 1 einen bandbegrenzten Oszillator. Die Auswahl folgt dem tatsächlichen Phasenschritt nach Oktavwahl, Stimmung und Modulation. Die Phase läuft ohne Neustart weiter. Tiefere Piano-Töne sowie alle anderen Pulsformen behalten den bisherigen Signalweg.
+
+- Beim Build prüft `tables.cpp` am Original die Pulsbreite von 352/512. Für das Audio-Gate zählt wegen der linearen Interpolation der Original-Voice schon die vorangehende Tabellenzelle mit. Die Fourierreihe verwendet dafür 353/512.
+- Die oberen acht Bits des Phasenschritts liefern den Index `i`. Für die Obergrenze des jeweiligen Frequenzintervalls sind höchstens `floor(64 / (i + 1))` Harmonische zulässig. So liegen die synthetisierten Teiltöne unter 22,05 kHz. Bei noch höherem Grundton bleibt nur der Gleichanteil. Die 14 Tabellen enthalten je 256 Q14-Werte und einen wiederholten Endpunkt für lineare Interpolation. Die Bandwahl erfordert im Callback keine Division.
+- Eine zweite harte Pulsabtastung im Ladepfad würde Störtöne erneut einprägen. Deshalb basiert die RC-Rampe je Steuerintervall auf der mittleren Einschaltdauer von 352/512 und vorberechneten Exponentialkoeffizienten für 1–16 Frames. Kennlinie und Ausgangsfilter bleiben erhalten.
+
+Die Näherung verändert hohe Obertöne und den schnellen Ladeverlauf. Bei Tonhöhenänderungen über eine Bandgrenze kann die Zahl der Obertöne sprunghaft wechseln. Den Vergleich für gehaltene Einzeltöne dokumentiert der [Testbericht](TEST-REPORT.md#piano-über-den-gesamten-midi-bereich).
+
+### Parameter und Clock
 
 Die Codes verwenden die historischen Zehntelwerte der Tabelle direkt. Beim Desktop-Plugin kann die Umrechnung von normalisierten Werten über gerundete Hostparameter zu anderen Zwischenwerten führen. Bei exakt 0,7 verfehlt das strikte `> 0.7f` in `Voice.cpp` die erste Electro-Variante. Hier schaltet bereits Ziffer 7 den Effekt ein. Die Electro-Uhr startet pro Note, während die Desktop-Uhr global weiterläuft. Wie bei der Initialisierung des Managers kommt der erste Wechsel nach einem Tick, danach alle acht Ticks. Deren Dauer folgt `CClock::SetTempo` mit Standardwert 4. PATCH bietet bewusst eine um die Mittelstellung zentrierte Feinstimmung in Cent.
 

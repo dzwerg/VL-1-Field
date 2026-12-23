@@ -88,6 +88,39 @@ static void checkExtras() {
     }
 }
 
+static void checkPianoEdges() {
+    // Continuous note across every harmonic-bank boundary, plus phase
+    // wrap and both octave extremes with tuning and LFOs enabled.
+    Voice v = {};
+    int d[] = {0,0,0,9,9,4,0,0};
+    int extra[] = {0,0,4,100};
+    v.begin(d,electroTicks[13]);
+    for (unsigned band=2; band<=64; ++band) {
+        for (int delta=-1; delta<=1; ++delta) {
+            unsigned step = (band << 24) + delta;
+            v.phase = 0xffffffffu;
+            v.render(buf,d,extra,step);
+            assert(v.phase==0xffffffffu+128u*step);
+            assert(v.cap>=0 && v.cap<(1<<23));
+        }
+    }
+    for (int instrument : {0,7}) {
+        d[WAVE] = instrument;
+        d[VIBRATO] = d[TREMOLO] = 9;
+        for (int octave=-1; octave<=1; ++octave) {
+            extra[OCTAVE] = octave;
+            for (int cents : {-50,50}) {
+                extra[CENTS] = cents;
+                for (int i=0; i<512; ++i) {
+                    v.render(buf,d,extra,610832681u);
+                    assert(v.cap>=0 && v.cap<(1<<23));
+                    for (int x : buf) assert(x>-1800000000 && x<1800000000);
+                }
+            }
+        }
+    }
+}
+
 static void stress() {
     Voice voices[6] = {};
     unsigned seed = 12;
@@ -107,18 +140,23 @@ static void stress() {
     }
 }
 
-static void benchmark(int count, bool active) {
+static void benchmark(int count, bool active, bool piano=false) {
     const int blocks = 50000;
     static long long times[blocks];
     Voice voices[6] = {};
     int d[] = {9,0,0,9,9,5,9,1};
     int extra[] = {1,35,9,100};
+    if (piano) {
+        d[WAVE] = d[VIBRATO] = d[TREMOLO] = 0;
+        extra[OCTAVE] = extra[CENTS] = 0;
+    }
+    const unsigned startStep = piano ? 500000000u : 10500000u;
     if (active) for (auto& v : voices) v.begin(d,electroTicks[18]);
     auto start = std::clock();
     for (int j=0;j<blocks;++j) {
         auto a = std::chrono::steady_clock::now();
         for (int i=0;i<count;++i) {
-            voices[i].render(buf,d,extra,10500000u+i*2500000u);
+            voices[i].render(buf,d,extra,startStep+i*2500000u);
             mix ^= unsigned(buf[j&127]);
         }
         times[j] = std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -127,12 +165,13 @@ static void benchmark(int count, bool active) {
     double cpu = 1e9*(std::clock()-start)/CLOCKS_PER_SEC/blocks;
     std::sort(times,times+blocks);
     std::printf("%d %s cpu ns/voice %.1f ns/block %.1f wall p50 %lld p99 %lld max %lld\n",
-        count,active ? "active" : "idle",cpu/count,cpu,times[blocks/2],times[blocks*99/100],times[blocks-1]);
+        count,piano ? "piano" : active ? "electro3" : "idle",cpu/count,cpu,times[blocks/2],times[blocks*99/100],times[blocks-1]);
 }
 
 int main(int argc, char** argv) {
     checkEnvelope();
     checkExtras();
+    checkPianoEdges();
     for (int i=0;i<8;++i) for (int j=0;j<10;++j) {
         int d[] = {3,2,2,8,9,3,2,4};
         d[i]=j;
@@ -150,5 +189,7 @@ int main(int argc, char** argv) {
     benchmark(1,false);
     benchmark(1,true);
     benchmark(6,true);
+    benchmark(1,true,true);
+    benchmark(6,true,true);
     std::printf("mix %u\n",mix);
 }
