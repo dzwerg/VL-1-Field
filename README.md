@@ -1,3 +1,13 @@
+# DZ VL1 FIELD
+
+Nativer Synthesizer für [open-field](https://github.com/LaP0573/open-field) auf dem OP-1 Field. Der Port liegt vollständig unter [field/](field/). Die Desktop-Version bleibt unverändert.
+
+**Entwicklungsstand** · Blackfin-Build und Hosttests bestanden. Auf einem physischen OP-1 Field stehen die Tests noch aus, einschließlich der Lastgrenze mit sechs Stimmen.
+
+[Pack herunterladen](https://raw.githubusercontent.com/dzwerg/VL1-emulator/feature/vl1-field/field/dzvl1.pack) · [Spielanleitung und Build](field/README.md) · [Installation](field/INSTALLATION.md) · [Testbericht](field/TEST-REPORT.md)
+
+---
+
 # VL1-emulator
 
 [:point_right: Lire en français :fr:](README.fr.md)

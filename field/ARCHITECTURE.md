@@ -1,0 +1,45 @@
+# Architektur und Quellenauswertung
+
+## Systemgrenze
+
+`field/engine.cpp` ist der einzige für Blackfin kompilierte C++-Übersetzungsbaustein. Dazu kommt die von open-field erzeugte Card-Assembly. Die Card registriert genau einen Synth (Level 10, Engine-Ask, Mono-Ausgabekanal pro Stimme). Sie importiert die Erweiterung `op1f_more_1`. Das Pack installiert keine Firmware-Patches und enthält keine Firmwaredaten. Der Host benötigt beim Bauen keinen DPF-Checkout.
+
+Der Fork und [linuxmao-org/VL1-emulator](https://github.com/linuxmao-org/VL1-emulator/tree/892545cfb22e7dee94358f735e5d2291f19cc2ea) standen bei der Analyse beide auf `892545cfb22e7dee94358f735e5d2291f19cc2ea`. Die ursprünglichen DSP-Dateien bleiben für den Vergleich erhalten. Desktop-Audioanbindung, UI, Rechner, Rhythmus und Sequencer entfallen im Pack.
+
+## Signalweg
+
+| Original unter `sources/` | Umsetzung |
+| --- | --- |
+| `Wave.cpp`, `WaveSet.cpp`, `VL1Defs.h` | `tables.cpp` ruft auf dem Build-Rechner das originale `CWave::Create` auf. Sieben periodische binäre Pulsfolgen mit je 32 × 16 Stützstellen und die originalen Tonhöhenfaktoren werden zu konstanten Tabellen. |
+| `Voice.cpp`, `VoiceManager.cpp`, `Clock.cpp` | 32-Bit-Phase aus dem Block-Schritt, inklusive Glide und Bend. Fantasy verdoppelt die Frequenz, beide Gitarren und Horn halbieren sie. Electro 1–3 verwenden Piano, Fantasy und Violin mit abwechselnd ganzem und halbem Schritt. |
+| `ADSR.cpp`, `LineInTime.cpp` | Die 15 Pegel und die Zeiten stammen aus `VL1Defs.h`. Ein Restakkumulator quantisiert die Steigung. Die Zeitbasis beträgt 2400 / 200000 Sekunden, hier auf 1059 Frames pro Tick gerundet. Das Gate merkt ein Loslassen während der Attack für die anschließende Release-Phase vor. |
+| `LFO.cpp`, `Voice.cpp` | Ziffer 0 deaktiviert die jeweilige Modulation. Vibrato integriert die ursprüngliche Kosinusänderung analytisch als Sinusabweichung des Schritts. Die Rate beträgt 15 / Ziffer Hz. Tremolo moduliert vor der Diode mit (1 + cos) / 2 bei 35 / Ziffer Hz. |
+| `EnvelopeShaper.cpp` | Die interne VL1-Hüllkurve steuert die Aufladung über eine 0,6-V-Diode. Das Modell nutzt 3,3 µF, 600 Ω und 33 kΩ. Die gemessene quadratische Kennlinie ist auf 1024 Stützstellen vorberechnet. Der Oszillator schaltet den geformten Pegel. |
+| `Filters.cpp`, `plugin/PluginVL1.cpp` | Ein 800-Hz-Tiefpass, gefolgt von der Subtraktion seines 65-Hz-Tiefpassanteils, bildet die Ausgangsfärbung vor dem nativen Mixer nach. |
+| `VL1Program.h`, `plugin/SharedVL1.cpp`, `PluginVL1::MemorizeAdsrPresetFromCalculator` | Die acht Dezimalstellen werden direkt editiert. `bank.json` hält sie als Zeichenketten. Der Test prüft die ersten sechs Codes gegen `gVL1Preset`. |
+
+### Bewusste Unterschiede
+
+Die Desktop-Voice interpoliert mit 16-facher Überabtastung und filtert die Teilsamples mit einem Biquad. Hier werden pro Frame zwei Pulszustände ausgewertet und die Kondensatorladung entsprechend gewichtet. Die RC-Stufe und beide Ausgangsfilter laufen einmal je Frame. Der separate Oversampling-Biquad entfällt. Modulatoren und Pegel werden spätestens alle 16 Frames aktualisiert. Obertonanteile, schnelle Übergänge und hohe Lagen können daher abweichen. Die Vibratotiefe bezieht sich auf den Testbetrieb der Original-Voice mit 88,2 kHz und Faktor 16.
+
+Die Codes verwenden die historischen Zehntelwerte der Tabelle direkt. Beim Desktop-Plugin kann die Umrechnung von normalisierten Werten über gerundete Hostparameter zu anderen Zwischenwerten führen. Bei exakt 0,7 verfehlt das strikte `> 0.7f` in `Voice.cpp` die erste Electro-Variante. Hier schaltet bereits Ziffer 7 den Effekt ein. Die Electro-Uhr startet pro Note, während die Desktop-Uhr global weiterläuft. Wie bei der Initialisierung des Managers kommt der erste Wechsel nach einem Tick, danach alle acht Ticks. Deren Dauer folgt `CClock::SetTempo` mit Standardwert 4. PATCH bietet bewusst eine um die Mittelstellung zentrierte Feinstimmung in Cent.
+
+## Stimmen und Bedienung
+
+Die [open-field-Engine-API](https://github.com/LaP0573/open-field/blob/b31dea4376602dde141de8d6001ef9d196b19e75/docs/level-9.md) liefert 128 Frames bei 88,2 kHz je Stimme. `dz_render` verarbeitet zuerst FRESH, dann BEGINS und ENDS. FRESH verwirft den alten Zustand. Ohne Anschlag bleibt der Puffer still. Bei laufender Stimme startet BEGINS die Hüllkurve und LFOs neu, behält aber Phase und Kondensator wie die Original-Voice. Das gilt auch bei Wiederverwendung einer Stimme. Die API liefert dafür kein eigenes Stealing-Flag. Eine schnell freigegebene Taste kann beide Ereignisse im selben Block liefern.
+
+Die Firmware entscheidet über Mono, Legato und die Vergabe der bis zu sechs Stimmen. Sie übernimmt Velocity, Pan, Mischung und ihre eigene T2-Amplitudenhüllkurve. Die interne VL1-Steuerung ist für den nichtlinearen Klangverlauf nötig. Sie steuert den Eingang des RC-Modells. Die Werksbank verwendet T2 mit schnellem Attack, maximalem Sustain, langem Ausklang und Mono. Ein kurzer T2-Release kann die interne Release-Phase hörbar abschneiden.
+
+Als Referenz dienten Rezept, Eingabe, Display und Zusatzspeicher von [analogBEAST-field experimental-v1.3](https://github.com/dzwerg/analogBEAST-field/tree/dd6cdc1de329f50190b910adbcdaa527dc46898a/analogbeast_field). Das Vierer-Raster, der rote Seitenwechsel und die Aufteilung von Eingabe und Frame folgen diesem Bedienmuster. Eigene Zähler sammeln Encoder-Ereignisse. Nur der Frame-Callback schreibt Parameter und zeichnet die T1-Seite auf 480 × 224 Pixel. Die Pulsanzeige zeigt die Grundform. Die acht Ziffern kommen aus `op1f_param_heard`.
+
+## Preset-Vertrag
+
+Die ersten acht Werte sind native `knobs` in der Reihenfolge des VL1-Codes. Die Base speichert den Träger `dsynth` mit `op1f_engine` gleich `dzvl1`. Bei der Erzeugung sind die Reglerwörter auf 0…32767 skaliert. Das Feld `adsr` der JSON-Datei gehört zum OP-1 und steuert unter anderem den Spielmodus. Die acht VL1-Ziffern liegen separat.
+
+Anstelle des älteren eigenen `keeps`-Formats der Referenz nutzt die Card die [More-API](https://github.com/LaP0573/open-field/blob/b31dea4376602dde141de8d6001ef9d196b19e75/docs/more-values.md). Die Reihenfolge Oktave, Cent, Clock und Ausgang ist dauerhaft festgelegt. Neue Werte dürfen nur hinten angehängt werden. Ein gespeicherter Ausschnitt kann so aussehen.
+
+```json
+{"op1f_engine":"dzvl1","op1f_more":{"engine":{"name":"dzvl1","values":[-1,23,-8,100]}}}
+```
+
+Die eingebetteten Werks-JSONs verwenden die vom Pack-Tool erlaubten Soundfelder. Die vier Zusatzwerte kommen beim Erstladen aus dem Rezept. Sobald ein Sound gespeichert wird, schreibt die Base das zusätzliche Feld. Der Audiopfad greift nur auf die Werte im erweiterten Voice-Block zu. Ein zu kurzer Block liefert Stille.
