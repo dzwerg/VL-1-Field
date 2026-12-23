@@ -34,7 +34,9 @@ extern "C" void dz_seq_shown(unsigned,unsigned) OP1F_NAMED("dz_seq_shown");
 namespace {
 const Op1fCard* const card = &op1f_card_dzvl1;
 Melody song;
-volatile unsigned seqFlags, generation, epoch, playing;
+volatile unsigned seqFlags, playing;
+bool outside, pendingOff;
+int lastSound = -1; // display thread only
 bool seqStood;
 const char names[][10] = {"PIANO","FANTASY","VIOLIN","FLUTE","GUITAR 1","GUITAR 2",
                           "HORN","ELECTRO 1","ELECTRO 2","ELECTRO 3"};
@@ -109,15 +111,21 @@ void number(char* out, int x) {
     *out = 0;
 }
 
-// A display callback may invalidate a session, but cannot send notes.
-// Consume the change in the next eligible input or clock callback.
-bool visible() {
-    return flags == OP1F_SHOWN_UP && slot < 8 && !(seqFlags & OP1F_SHOWN_UP);
+// Mode 0 includes every synth and every T1-T4 page. Mode 7 is shared
+// with drum sequencers, so only our own synth sequencer page qualifies.
+bool synthMode(unsigned mode, bool mine) {
+    return mode == 0 || (mode == 7 && mine && seqFlags == OP1F_SHOWN_UP);
 }
-void syncPage() {
-    if (epoch != generation) {
-        epoch = generation;
+
+// Called under the mask. Only input/tick may drain the remaining gates.
+// No synth page or slot state is consulted by the sequencer.
+void cancelTransport(bool preserveStep) {
+    if (song.mode != Stopped || song.held) {
+        unsigned next = song.step;
         song.stop();
+        if (preserveStep) song.step = next;
+        pendingOff = true;
+        playing = 0;
     }
 }
 
@@ -137,6 +145,7 @@ void dispatch() {
         else op1f_note_off(card,word&127,OP1F_NOTE_NO_MIDI);
         mask = op1f_mask();
     }
+    pendingOff = false;
     song.dispatching = false;
     op1f_unmask(mask);
 }
@@ -145,7 +154,6 @@ void dispatch() {
 } // namespace
 
 extern "C" void dz_shown(unsigned where, unsigned how) {
-    bool changed = where != slot || flags != how;
     if (!(how & OP1F_SHOWN_UP) || where != slot) {
         for (unsigned i = 0; i < 12; ++i) seen[i] = turns[i];
         rolled = rolls;
@@ -153,7 +161,6 @@ extern "C" void dz_shown(unsigned where, unsigned how) {
     }
     slot = where;
     flags = how;
-    if (changed) ++generation;
 }
 
 extern "C" void dz_seq_shown(unsigned host, unsigned how) {
@@ -165,6 +172,7 @@ extern "C" void dz_run(unsigned host, unsigned how) {
     unsigned mask = op1f_mask();
     song.stop();
     playing = 0;
+    pendingOff = false;
     song.enabled = how == OP1F_RUN_ON;
     // On RUN_STOP the base releases its ledger after this callback.
     if (!song.enabled)
@@ -173,14 +181,14 @@ extern "C" void dz_run(unsigned host, unsigned how) {
 }
 
 extern "C" int dz_playing(unsigned host) {
-    return !host && visible() && epoch == generation && playing;
+    return !host && playing;
 }
 
 extern "C" void dz_hear(const Op1fNote* e) {
     if (e->bytes < 24 || e->host || e->note > 127 || e->what > OP1F_NOTE_BEGINS ||
         (e->what == OP1F_NOTE_BEGINS && (!e->velocity || e->velocity>127))) return;
     unsigned mask = op1f_mask();
-    if (visible() && epoch==generation && song.enabled && song.mode==Recording)
+    if (!outside && song.enabled && song.mode==Recording && !song.dispatching)
         song.hear(e->note, e->what == OP1F_NOTE_BEGINS ? e->velocity : 0);
     op1f_unmask(mask);
 }
@@ -190,38 +198,44 @@ extern "C" void dz_tick(const Op1fTick* t) {
     unsigned mask = op1f_mask();
     // Returning to the synth can resume ticks without another RUN_ON.
     song.enabled = true;
-    bool changed = epoch != generation || song.mode == Playing;
-    syncPage();
-    if (visible()) song.tick();
+    bool changed = pendingOff || song.mode == Playing;
+    if (!outside && !(seqFlags & OP1F_SHOWN_OFF)) song.tick();
     op1f_unmask(mask);
     if (changed) dispatch();
 }
 
 extern "C" int dz_input(const Op1fInput* e) {
     if (e->bytes < 36) return 0;
-    bool mine = e->mine && !e->mode && visible();
     bool down = e->what == OP1F_DOWN || e->what == OP1F_DOWN_SHIFT;
-    bool transport = e->key == Lift || e->key == Drop || (e->key >= Rec && e->key <= Stop);
-    // End gates before handing navigation back to the unit, even if its
-    // external clock is paused. An up can arrive after the page changed.
     bool shifted = e->shift || e->what == OP1F_DOWN_SHIFT;
+    bool transport = e->key == Lift || e->key == Drop || (e->key >= Rec && e->key <= Stop);
     bool slotKey = (e->key>=16 && e->key<=20) || (e->key>=45 && e->key<=47);
-    bool leaves = down && ((e->key>=2 && e->key<=9 && (e->key!=6 || shifted)) ||
-                           slotKey || e->key==21 || e->key==43 || e->key==44);
-    if ((transport && (down || e->what==OP1F_UP)) || leaves) {
+    bool patch = down && (slotKey || (shifted && e->key==6));
+    bool leaves = down && ((e->key>=3 && e->key<=5) || e->key==43 || e->key==44);
+    if ((transport && (down || e->what==OP1F_UP)) || leaves || patch) {
         unsigned mask = op1f_mask();
-        syncPage();
         bool took = false;
         if (song.enabled) {
-            if (!mine || leaves) song.stop();
-            else if (!down || !shifted)
-                took = song.button(e->key,down);
+            if (leaves || !synthMode(e->mode,e->mine) || (seqFlags & OP1F_SHOWN_OFF)) {
+                outside = true;
+                cancelTransport(false);
+            } else {
+                outside = false;
+                if (patch) {
+                    // Release before the firmware loads the sound. Preserve
+                    // the melody and manual position across engine changes.
+                    cancelTransport(true);
+                } else if (!down || !shifted) {
+                    took = song.button(e->key,down);
+                }
+            }
         }
         op1f_unmask(mask);
         dispatch();
         return took;
     }
-    if (!mine) return 0;
+    // Only the DZ synth's own page may edit the synth or take its knobs.
+    if (!e->mine || e->mode || flags != OP1F_SHOWN_UP || slot >= 8) return 0;
     if (e->what == OP1F_TURN && e->key < 4) {
         turns[4*bank(e->shift)+e->key] += unsigned(e->turn / 1024);
         return 1;
@@ -238,6 +252,16 @@ extern "C" void dz_frame(const Op1fFrame* now) {
     if (now->bytes < 40) return;
     if (!stood) stood = op1f_page_stand_in(card,0,0) != 0;
     if (!seqStood) seqStood = op1f_page_stand_in(card,1,0) != 0;
+    // A mode change may arrive without any navigation key (e.g. MIDI).
+    // Frame callbacks cannot send notes. Queue the cleanup for input/tick.
+    // Base 59+ publishes the active slot even when no pack uses extra voices.
+    int sound = op1f_extra_state()->live;
+    unsigned mask = op1f_mask();
+    outside = !synthMode(now->mode,now->page==card) || now->disk || (seqFlags & OP1F_SHOWN_OFF);
+    if (outside) cancelTransport(false);
+    else if (sound!=lastSound && lastSound>=0) cancelTransport(true);
+    lastSound = sound;
+    op1f_unmask(mask);
     if (now->page != card || !now->canvas) return;
     if (seqFlags & OP1F_SHOWN_UP) { drawSequencer(now->canvas); return; }
     if (!(flags & OP1F_SHOWN_UP) || now->mode) return;

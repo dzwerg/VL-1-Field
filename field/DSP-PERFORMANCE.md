@@ -4,14 +4,14 @@
 
 ## Aufwand im Callback
 
-- Pro Stimme reserviert die Base vorab 64 Byte, also 384 Byte für sechs Stimmen. Die statischen Tabellen teilen sich alle Stimmen. Das Pack belegt 32.580 Byte für Code und Daten sowie 1.448 Byte BSS. Die Dateigröße enthält zusätzlich Header und Relokationsdaten.
+- Pro Stimme reserviert die Base vorab 64 Byte, also 384 Byte für sechs Stimmen. Die statischen Tabellen teilen sich alle Stimmen. Das Pack belegt 33.984 Byte für Code und Daten sowie 1.440 Byte BSS. Die Dateigröße enthält zusätzlich Header und Relokationsdaten.
 - Keine Allokation, Betriebssystemaufrufe, Logs, Dateizugriffe, Sperren, Gleitkommaoperationen oder variablen Divisionen in `dz_render`. Das erzeugte Blackfin-Assembly hat dort keinen Funktionsaufruf. Der Prolog sichert acht Wörter und reserviert weitere 52 Byte, zusammen 84 Byte bei einer API-Grenze von 1024 Byte.
 - Idle schreibt den Nullpuffer vor der Parametervorbereitung. Die innere Schleife nutzt entweder zwei binäre Gate-Abfragen mit RC-Aktualisierung oder für hohe Piano-Töne eine lineare Tabelleninterpolation mit RC-Rampe. Beide Pfade nutzen dieselbe Kennlinie und zwei rekursive Filter. Für die Bandbegrenzung wächst das Pack um 8.208 Byte. Der Stimmenspeicher bleibt gleich. Inaktive LFOs entfallen. Electro teilt ein Steuerintervall am Oktavwechsel. Die Audioausgabe ist Q1.31.
 - Die Card deklariert vorläufig 30.000 Zyklen pro Stimme. Sechs Aufrufe entsprächen bei diesem Ansatz 180.000 Zyklen. Das ist eine Planungsgröße. Die tatsächliche Laufzeit hängt unter anderem von Cache, Unterbrechungen, weiteren Packs, Tape und USB ab.
 
-## Transport und Anzeige in Pack 3
+## Transport und Anzeige in Pack 4
 
-Gegenüber Pack 2 wächst die Datei um 7.452 Byte und der genullte Speicher um 1.328 Byte. Die Melodie liegt einmal pro Pack im RAM. Die Blackfin-Ausgabe von `dz_render` stimmt nach Umbenennung lokaler Sprungmarken mit Pack 2 überein. Der Sequencer nutzt eigene Tick-, Eingabe- und Noten-Callbacks. Der Notenempfänger kann auf dem Audio-Thread laufen. Die bisherige Messung des DSP-Kerns schließt dessen Aufwand und den des Displays aus. Beim Gerätetest zusätzlich gleichzeitige Notenwechsel am Schleifenanfang, sehr schnelle LIFT/DROP-Wechsel und REC bei hoher Last prüfen.
+Gegenüber Pack 3 wächst die Datei um 1.912 Byte. Der beim Laden genullte Speicher sinkt um 8 Byte. Die Melodie liegt einmal pro Pack im RAM. Die Blackfin-Ausgabe von `dz_render` stimmt nach Umbenennung lokaler Sprungmarken mit Pack 2 überein. Der Sequencer nutzt eigene Tick-, Eingabe- und Noten-Callbacks. Der Notenempfänger kann auf dem Audio-Thread laufen. Die bisherige Messung des DSP-Kerns schließt dessen Aufwand und den des Displays aus. Beim Gerätetest zusätzlich gleichzeitige Notenwechsel am Schleifenanfang, sehr schnelle LIFT/DROP-Wechsel und REC bei hoher Last prüfen.
 
 ## Reproduzierbare Hostmessung
 

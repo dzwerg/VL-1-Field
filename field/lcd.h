@@ -6,14 +6,14 @@ const unsigned shell = OP1F_COLOUR(27,31,34), ivory = OP1F_COLOUR(231,233,217);
 const unsigned colors[] = {OP1F_COLOUR(107,188,249), OP1F_COLOUR(236,175,84),
                            OP1F_COLOUR(187,194,201), OP1F_COLOUR(255,103,76)};
 
-void panel(void* c, const char* pageName) {
+void panel(void* c, const char* pageName, const char* title="DZ VL1 FIELD") {
     op1f_paint_box(c,0,0,480,224,shell);
     op1f_paint_box(c,8,7,464,132,edge);
     op1f_paint_box(c,10,10,460,129,glass);
     op1f_paint_box(c,18,17,444,24,ink);
     for (int i=0; i<3; ++i)
         op1f_paint_box(c,25+5*i,32-i*4,3,4+i*4,glass);
-    op1f_paint_text(c,48,22,"DZ VL1 FIELD",glass,2);
+    op1f_paint_text(c,48,22,title,glass,2);
     op1f_paint_text(c,216,26,pageName,glass,1);
 }
 
@@ -43,14 +43,28 @@ void scope(void* c, unsigned shape) {
     }
 }
 
-void transport(void* c) {
+// Copy the display state, never paint while holding the mask.
+struct Position {
+    bool enabled, held;
+    Mode mode;
+    unsigned count, pos, pitch;
+};
+Position position() {
     unsigned mask = op1f_mask();
-    bool enabled = song.enabled, current = epoch == generation;
-    Mode mode = current ? song.mode : Stopped;
-    unsigned count = song.count, pos = mode==Playing ? song.cursor :
-                   mode==Recording ? count : current ? song.step : 0;
-    bool held = current && song.held;
+    Position p;
+    p.enabled = song.enabled && !(seqFlags & OP1F_SHOWN_OFF);
+    p.held = song.held != 0;
+    p.mode = song.mode;
+    p.count = song.count;
+    p.pos = p.mode==Playing ? song.cursor : p.mode==Recording ? p.count : song.step;
+    p.pitch = p.pos ? song.notes[p.pos-1].pitch : 0;
     op1f_unmask(mask);
+    return p;
+}
+
+void indicator(void* c, const Position& state) {
+    bool enabled=state.enabled, held=state.held;
+    Mode mode=state.mode;
     const char* label = !enabled ? "SEQ OFF" : mode==Recording ? "REC" :
                         mode==Playing ? "PLAY" : held ? "ONE KEY" : "STOP";
     if (mode == Playing) {
@@ -60,7 +74,13 @@ void transport(void* c) {
         op1f_paint_box(c,349,22,8,14,glass);
     } else if (enabled) op1f_paint_box(c,346,23,12,12,glass);
     op1f_paint_text(c,368,22,label,glass,2);
-    if (!enabled) {
+}
+
+void transport(void* c) {
+    Position state=position();
+    indicator(c,state);
+    unsigned count=state.count, pos=state.pos;
+    if (!state.enabled) {
         op1f_paint_text(c,251,105,"SHIFT + SEQ",ink,1);
         op1f_paint_text(c,354,105,"VL1-KEYS",ink,2);
         op1f_paint_text(c,251,117,"SELECT + ON",ink,1);
@@ -104,11 +124,67 @@ void draw(void* c, unsigned p, const int* d) {
     }
 }
 
+// A window of 16 attacks in recording order. No dependency on an
+// engine's parameter values, pitch table, page or voice allocation.
+void sequenceWindow(void* c, const Position& s) {
+    unsigned first = s.pos ? (s.pos-1)&~15u : 0;
+    unsigned char notes[16];
+    unsigned n=0, low=127, high=0;
+    for (; n<16 && first+n<s.count; ++n) {
+        unsigned mask=op1f_mask();
+        unsigned pitch=song.notes[first+n].pitch;
+        op1f_unmask(mask);
+        notes[n]=pitch;
+        if (pitch<low) low=pitch;
+        if (pitch>high) high=pitch;
+    }
+    int mid=n ? int(low+high)>>1 : 60;
+    int scale=!n || high-low<=12 ? 4 : high-low<=24 ? 2 : 1;
+    op1f_paint_box(c,141,51,317,79,ghost);
+    for (unsigned i=0; i<16; ++i) {
+        int x=148+19*i;
+        bool current=first+i+1==s.pos;
+        if (current) op1f_paint_box(c,x-1,55,17,71,ink);
+        else if (!(i&3)) op1f_paint_box(c,x-4,56,1,69,edge);
+        op1f_paint_box(c,x+5,118,5,3,current ? glass : edge);
+        if (i>=n) continue;
+        int offset=(int(notes[i])-mid)*scale;
+        int y=84-(offset>24 ? 24 : offset< -24 ? -24 : offset);
+        op1f_paint_box(c,x+1,y,13,6,current ? glass : ink);
+    }
+}
+
 void drawSequencer(void* c) {
-    panel(c,"VL1-KEYS");
-    op1f_paint_text(c,26,55,"ONE KEY",ink,3);
-    op1f_paint_text(c,26,91,"RETURN TO DZ VL1 FIELD ON T1",ink,2);
-    op1f_paint_text(c,26,117,"KEEP VL1-KEYS ON",ink,1);
-    op1f_paint_text(c,24,156,"REC   PLAY   STOP",ivory,2);
-    op1f_paint_text(c,24,186,"LIFT / DROP   NEXT NOTE",colors[0],2);
+    Position s=position();
+    panel(c,"SYNTH SEQUENCER","VL1-KEYS");
+    indicator(c,s);
+    op1f_paint_text(c,24,52,"NOTE",ink,1);
+    char note[6]="---";
+    if (s.pos) {
+        int pitch=s.pitch, octave=-1;
+        while (pitch>=12) { pitch-=12; ++octave; }
+        note[0]="CCDDEFFGGAAB"[pitch];
+        int i=1;
+        if ((0x54a>>pitch)&1) note[i++]='#';
+        number(note+i,octave);
+    }
+    op1f_paint_text(c,24,66,note,ink,3);
+    op1f_paint_text(c,24,98,s.count==Melody::Capacity ? "STEP   FULL" : "STEP   MEMORY",ink,1);
+    char digits[5];
+    number(digits,s.pos);
+    op1f_paint_text(c,24,111,digits,ink,2);
+    op1f_paint_text(c,63,111,"/",edge,2);
+    number(digits,s.count);
+    op1f_paint_text(c,84,111,digits,ink,2);
+    sequenceWindow(c,s);
+    static const char keys[][10]={"REC","PLAY","STOP","LIFT DROP"};
+    static const char action[][10]={"NEW TAKE","LOOP","RESET","ONE KEY"};
+    for (int i=0; i<4; ++i) {
+        int x=14+116*i;
+        unsigned col=colors[i==0 ? 3 : i==3 ? 0 : i];
+        bool active=s.enabled && i==(s.mode==Recording ? 0 : s.mode==Playing ? 1 : s.held ? 3 : 2);
+        op1f_paint_box(c,x,151,106,active ? 5 : 2,col);
+        op1f_paint_text(c,x,165,keys[i],col,2);
+        op1f_paint_text(c,x,193,action[i],ivory,1);
+    }
 }

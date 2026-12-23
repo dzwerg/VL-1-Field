@@ -1,5 +1,5 @@
 {
-  "name": "dzvl1", "version": 3, "interface": 1, "build": "build_dzvl1",
+  "name": "dzvl1", "version": 4, "interface": 1, "build": "build_dzvl1",
   "sources": ["engine.cpp", "dzvl1_card.s"], "named": true, "sum": true,
   "card": {
     "level": 10, "frame": "dz_frame", "input": "dz_input",

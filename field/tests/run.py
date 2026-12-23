@@ -83,7 +83,9 @@ if config.transport:
     cc32 = [os.environ.get("CXX32","g++"), "-std=c++14", "-m32", "-O2"]
     run(*cc32, "-c", "-ffreestanding", sdk/"module/build_r6b_paint.cpp", "-o","build/paint.o")
     run(*cc32, "-c","build/dzvl1_card.s","-o","build/card-host.o")
+    fold = sdk/"examples/fold"
+    run(*cc32, "-c", fold/"fold_card.s", "-o","build/fold-card.o")
     run(*cc32, "-DOP1F_HOST", "-static", "-I.", "-Ibuild", "-I", sdk/"module",
         "-I", sdk/"tools/tests/host", "tests/transport.cpp", "engine.cpp",
-        "build/card-host.o", "build/paint.o", "-Wl,-z,noexecstack", "-o","build/transport")
+        "build/card-host.o", "build/paint.o", fold/"fold.cpp", "build/fold-card.o", "-Wl,-z,noexecstack", "-o","build/transport")
     run(*([emu] if emu else []),"build/transport")

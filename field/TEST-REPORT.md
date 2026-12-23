@@ -2,13 +2,13 @@
 
 ## Ergebnis
 
-Blackfin-Build, Pack-Prüfung, Hosttests und der Vergleich gegen die ursprüngliche Voice sind bestanden. Der Hardwaretest des Nutzers mit Pack 1 ergab ein Quietschen bei hohen Piano-Noten. **Pack 3 wurde nur am Rechner geprüft.** Klang und Bedienbarkeit dieser Version am Gerät, dessen reale Voice-Stealing-Entscheidung, Snapshot-Dateien, Neustart und sichere Dauerpolyphonie bleiben offen.
+Blackfin-Build, Pack-Prüfung, Hosttests und der Vergleich gegen die ursprüngliche Voice sind bestanden. Der Hardwaretest des Nutzers mit Pack 1 ergab ein Quietschen bei hohen Piano-Noten. **Pack 4 wurde nur am Rechner geprüft.** Klang und Bedienbarkeit dieser Version am Gerät, dessen reale Voice-Stealing-Entscheidung, Snapshot-Dateien, Neustart und sichere Dauerpolyphonie bleiben offen.
 
 | Merkmal | Wert |
 | --- | --- |
-| Datei | [dzvl1.pack](dzvl1.pack), 37.860 Byte |
-| SHA-256 | `ba905771810e56fb34bee614e4f36bdb6cc3519b3e40488ba6bd8f99a6fa704e` |
-| Ziel | OP-1 Field 1.7.3+0, Format 3, Pack 3, Level 10, More 1 |
+| Datei | [dzvl1.pack](dzvl1.pack), 39.772 Byte |
+| SHA-256 | `9bc4cf0faa15a8a7abe0ea02ee04090018d17a731e97203a665e20bbebaae886` |
+| Ziel | OP-1 Field 1.7.3+0, Format 3, Pack 4, Level 10, More 1 |
 | open-field | `b31dea4376602dde141de8d6001ef9d196b19e75`, Base 87 |
 | Zweiter Build | open-field `f48a45de6170eb35a0a2bc0e57413b5c25065ba5`, Base 88 |
 | open-xy | `f10f6bdc397b2766bb02ee68041687fcc478bdd1` |
@@ -25,36 +25,38 @@ Blackfin-Build, Pack-Prüfung, Hosttests und der Vergleich gegen die ursprüngli
 
 | Bereich | Geprüft |
 | --- | --- |
-| Binärformat | CRC, kein Firmware-Patch, alle 15 Importe von Base 87 und 88 angeboten. Platzierung hinter der veröffentlichten Base wurde Byte für Byte mit einer neuen Blackfin-Linker-Ausgabe verglichen. |
+| Binärformat | CRC, kein Firmware-Patch, alle 16 Importe von Base 87 und 88 angeboten. Platzierung hinter der veröffentlichten Base wurde Byte für Byte mit einer neuen Blackfin-Linker-Ausgabe verglichen. |
 | Bank | 18 unterschiedliche Codes. Jede JSON-Datei im Pack gefunden und die acht Reglerwerte mit der dokumentierten 0–32767-Spanne zurückgerechnet. Alle sechs Originalprogramme mit der Quelltabelle abgeglichen. Die 17 spielbaren Programme lieferten Audio. |
 | DSP | Jede Ziffer 0–9 an jeder der acht Positionen, alle drei Oktaven, alle Cent- und Clock-Werte, Ausgang 0 und 100, Halten, Ausklingen und vorzeitiges Loslassen. 20.000 wechselnde Blöcke mit sechs Stimmen sowie 50.000 Benchmark-Blöcke je Laststufe. ASan und UBSan ohne Befund. |
 | 32-Bit-Card | Echte Callbacks und SDK-Header. FRESH ohne Note, BEGINS, ENDS, beide gleichzeitig, Wiederverwendung des ersten von sechs Stimmenspeichern für Note sieben, Puffergrenzen, auslaufende und inaktive Stimmen sowie zu kurzer Block. |
 | Bedienung und Speicher | Simulierte Encoder, Shift, Seitenwechsel, 100 Randomisierungen und Zeichenkoordinaten. Acht Regler über Testfunktionen. Der echte SDK-Code aus `build_b64_more.cpp` serialisierte vier über die Encoder veränderte Werte und las sie als `[-1,23,-8,100]` in einem anderen Slot wieder ein. Keine Firmware-Dateizugriffe. |
 
-## WP8 mit Pack 3
+## WP9 mit Pack 4
 
 Die Builds mit den beiden oben genannten SDK-Ständen erzeugten identische Pack-Dateien. Die drei registrierten Komponenten sind die Engine `dzvl1`, der Synth-Sequencer `vl1-keys` und der Notenempfänger `vl1-rec`. Das Rezept behält 30.000 Zyklen und 64 Byte je Stimme bei. Die Schutzmechanismen der Base sind unverändert.
 
 ### Wiederholung unter Linux
 
-Nach dem Build zusätzlich `python field/tests/run.py ../open-field --transport` ausführen. Für den erweiterten Test muss der Compiler statische i386-Programme mit C++-Standardbibliothek bauen können, etwa mit `g++-multilib`. Über `CXX32` kann ein eigener Compilerpfad angegeben werden. Der Test erzeugt unter `field/build/` sechs PPM-Bilder mit dem SDK-Zeichencode. [Vorschau der Wiedergabe](tests/lcd.png).
+Nach dem Build zusätzlich `python field/tests/run.py ../open-field --transport` ausführen. Für den erweiterten Test muss der Compiler statische i386-Programme mit C++-Standardbibliothek bauen können, etwa mit `g++-multilib`. Über `CXX32` kann ein eigener Compilerpfad angegeben werden. Der Test erzeugt unter `field/build/` sechs PPM-Bilder mit dem SDK-Zeichencode. [Sequencer-Seite](tests/sequencer.png) und [T1 bei Wiedergabe](tests/lcd.png).
 
 | Prüfung | Ergebnis |
 | --- | --- |
 | Sequencer | Die vom Pack-Tool generierte Card wurde mit `engine.cpp`, `build_r6_seq.cpp`, `seq_sim_r5.h` und `build_r6b_paint.cpp` als i386-Programm getestet. Die SDK-Simulation protokolliert die an das Instrument übergebenen Noten. Keine vom SDK verweigerten Aufrufe. |
 | REC und PLAY | Zwei Ticks Vorlauf, Töne mit drei und vier Ticks Länge, zwei Ticks Pause, unterschiedliche Anschlagstärken, STOP bei noch gehaltener Note, Schleifenanfang, überlappende Noten, MIDI 0 und 127, leerer Speicher und Grenze von 100 Noten geprüft. |
 | LIFT und DROP | Gemeinsame Schrittfolge, erneuter Druck derselben Taste, Halten über 120 Ticks, Übergabe bei überlappenden Tasten, spätes Loslassen und Umlauf zum ersten Ton geprüft. |
-| Rückgabe der Tasten | Andere Modi, fremde Seite, Shift, ausgeschalteter Sequencer und abgeschaltete Engine geprüft. Wechsel zu Tape, Slotwechsel und Stop der Base beendeten die angeforderten Noten im Test. |
+| Andere Synths | Aufnahme auf einer simulierten eingebauten Synth-Seite ohne vorherigen Aufruf von `dz_shown` und mit `mine=0`. PLAY auf der Sequencer-Seite gestartet. Die vom SDK weitergereichten Noten 60 und 67 wurden per Testadapter an die echte SDK-Beispielengine `fold` übergeben. Beide ergaben Audiodaten. Die Firmware-Stimmenverteilung und Tonhöhenumrechnung übernimmt der Adapter. |
+| Wechsel und Freigabe | Wechsel der Synth-Seite bei gehaltener Note, Soundtasten, Shift + T1, Slotwechsel ohne Taste, Tape, verspätetes Loslassen und RUN_STOP geprüft. Die erwarteten Note-Offs kamen an. One-Key-Position und Aufnahme blieben beim Klangwechsel erhalten. |
+| Tastenbereich | Die fünf Tasten blieben in Modi 1–6, auf fremder Sequencer-Seite, mit Shift und bei ausgeschaltetem Sequencer frei. Die eigene Sequencer-Seite im Modus 7 nahm REC, PLAY, STOP, LIFT und DROP an. Fremde Encoder blieben frei. |
 | Belastung | `tests/melody.cpp` prüft unter ASan und UBSan sechs überlappende Noten plus siebte Note, 70.000 Wiederholungen derselben Tonhöhe und 200.000 wechselnde Eingaben und Ticks. Keine offenen Noten nach STOP. |
-| DSP | `dsp.h`, `tables.cpp`, die Werksbank und der Quelltext von `dz_render` sind gegenüber `56819f5` unverändert. Auch die erzeugten Blackfin-Instruktionen von `dz_render` stimmen nach Vereinheitlichung der lokalen Sprungmarken überein. Alle 128 Noten bestanden erneut. Die Messdatei `piano.csv` ließ sich bytegleich reproduzieren. |
+| DSP | `dsp.h`, `tables.cpp`, die Werksbank und der Quelltext von `dz_render` sind gegenüber `56819f5` unverändert. Auch die erzeugten Blackfin-Instruktionen von `dz_render` stimmen nach Vereinheitlichung der lokalen Sprungmarken überein. Alle 128 Noten bestanden erneut. Die Messdatei `piano.csv` ließ sich bytegleich reproduzieren. Alle 18 eingebetteten Preset-JSONs und der normalisierte Blackfin-Code von `dz_render` wurden zusätzlich mit Pack 3 (`a0471f6`) verglichen und stimmen überein. |
 
-Der Hosttest speist Tasten und Noten als API-Ereignisse ein. Physische Taster, Timing unter echter Systemlast, freie Notenempfängerplätze, das Umschalten zwischen Engine und Sequencer an der Hardware sowie der tatsächliche Tape-Transport sind damit nicht geprüft.
+Der Hosttest speist Tasten und Noten als API-Ereignisse ein. Physische Taster, das Verhalten der eingebauten Synths und sämtlicher Drittanbieter-Packs, Timing unter Systemlast, freie Notenempfängerplätze und der tatsächliche Tape-Transport sind damit nicht geprüft.
 
 ### Offener Gerätetest
 
-1. Tape sichern. Mit niedriger Lautstärke beginnen. `vl1-keys` einschalten, zu T1 zurückkehren und **STOP** im LCD prüfen. REC, zwei Noten mit Pause und STOP spielen. Das Tape soll stillstehen.
+1. Tape sichern. Mit niedriger Lautstärke und einem eingebauten Synth beginnen. `vl1-keys` einschalten und **STOP** auf der Sequencer-Seite prüfen. REC, zwei Noten mit Pause und STOP spielen. Das Tape soll stillstehen.
 2. Mit PLAY zwei Durchläufe abhören. Mit STOP beenden und mit LIFT und DROP im Wechsel weiterspielen. Tasten überlappen lassen und die ältere Taste zuerst loslassen. Die neuere Note soll weiterklingen.
-3. Bei laufender Wiedergabe T2 oder eine andere Engine wählen. Bei gehaltener One-Key-Note zu Tape wechseln. Auf ausklingende Noten und normale Tastenfunktionen achten. Mit externer Uhr wiederholen.
+3. Bei laufender Wiedergabe T2 wählen und prüfen, dass der Loop weiterläuft. Während einer gehaltenen One-Key-Note auf einen anderen Sound wechseln. Die Note soll ausklingen, der nächste Druck die nächste Note auf dem neuen Klang spielen. Mit `dzvl1` und einem weiteren open-field-Synth wiederholen. Danach zu Tape wechseln und die normalen Tastenfunktionen prüfen. Auch mit externer Clock testen.
 4. Hohe Piano-Noten abhören und die reale Last nach dem [Messprotokoll](DSP-PERFORMANCE.md) prüfen.
 
 ## Piano über den gesamten MIDI-Bereich

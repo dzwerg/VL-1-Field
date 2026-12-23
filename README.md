@@ -2,9 +2,9 @@
 
 Nativer Synthesizer für [open-field](https://github.com/LaP0573/open-field) auf dem OP-1 Field. Der Port liegt vollständig unter [field/](field/). Die Desktop-Version bleibt unverändert.
 
-**Pack 3** ergänzt eine LCD-Anzeige und [One-Key-Playback](field/README.md#melodie-aufnehmen-und-spielen) mit 100 Noten. Der DSP enthält unverändert den [Piano-Fix aus Pack 2](field/TEST-REPORT.md#piano-über-den-gesamten-midi-bereich). Blackfin-Build und Hosttests sind bestanden. Der Gerätetest dieser Version steht aus.
+**Pack 4** enthält den Synth `dzvl1` und den universellen Synth-Sequencer [vl1-keys](field/README.md#melodie-aufnehmen-und-spielen) mit 100 Noten. Über **Shift + Sequencer** lässt sich One-Key-Playback auch für andere Synth-Engines einschalten. Der DSP enthält unverändert den [Piano-Fix aus Pack 2](field/TEST-REPORT.md#piano-über-den-gesamten-midi-bereich). Blackfin-Build und Hosttests sind bestanden. Der Gerätetest dieser Version steht aus.
 
-![Vom open-field-Zeichencode gerenderte T1-Ansicht](field/tests/lcd.png)
+![Vom open-field-Zeichencode gerenderte Seite von vl1-keys](field/tests/sequencer.png)
 
 [Pack herunterladen](https://raw.githubusercontent.com/dzwerg/VL1-emulator/feature/vl1-field/field/dzvl1.pack) · [Spielanleitung und Build](field/README.md) · [Installation](field/INSTALLATION.md) · [Testbericht](field/TEST-REPORT.md)
 

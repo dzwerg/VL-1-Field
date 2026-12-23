@@ -162,3 +162,7 @@ extern "C" unsigned op1f_mask() { return 0; }
 extern "C" void op1f_unmask(unsigned) {}
 extern "C" int op1f_note_on(const Op1fCard*,unsigned,unsigned,unsigned) { __builtin_trap(); }
 extern "C" int op1f_note_off(const Op1fCard*,unsigned,unsigned) { __builtin_trap(); }
+extern "C" const volatile Op1fExtraState* op1f_extra_state() {
+    static const Op1fExtraState state = {};
+    return &state;
+}
