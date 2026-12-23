@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: MIT
 import argparse
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -12,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 args = argparse.ArgumentParser(description=__doc__)
 args.add_argument("sdk", type=Path)
+args.add_argument("--transport", action="store_true",
+                  help="link the generated card to the SDK sequencer and painter (Linux g++ multilib)")
 config = args.parse_args()
 sdk = config.sdk.resolve()
 sys.path.insert(0, str(sdk / "tools"))
@@ -65,6 +68,9 @@ run(*cc,"-fsanitize=address,undefined","-fno-sanitize-recover=all","-no-pie",
     "tests/dsp.cpp","-o","build/sanitized")
 print("Sanitizer run (ignore timings)",flush=True)
 run("build/sanitized",*bank.values())
+run(*cc,"-fsanitize=address,undefined","-fno-sanitize-recover=all","-no-pie",
+    "tests/melody.cpp","-o","build/melody")
+run("build/melody")
 run("g++","-m32","-std=c++14","-O2","-DOP1F_HOST","-ffreestanding","-nostdlib",
     "-static","-fno-stack-protector","-I.","-Ibuild","-I",sdk/"module",
     "tests/card.cpp","engine.cpp","-o","build/card")
@@ -72,3 +78,12 @@ emu = shutil.which("qemu-i386")
 run(*([emu] if emu else []),"build/card")
 print("32-bit card, controls, render events and op1f_more round trip OK")
 run(sys.executable, "tests/spectrum.py")
+
+if config.transport:
+    cc32 = [os.environ.get("CXX32","g++"), "-std=c++14", "-m32", "-O2"]
+    run(*cc32, "-c", "-ffreestanding", sdk/"module/build_r6b_paint.cpp", "-o","build/paint.o")
+    run(*cc32, "-c","build/dzvl1_card.s","-o","build/card-host.o")
+    run(*cc32, "-DOP1F_HOST", "-static", "-I.", "-Ibuild", "-I", sdk/"module",
+        "-I", sdk/"tools/tests/host", "tests/transport.cpp", "engine.cpp",
+        "build/card-host.o", "build/paint.o", "-Wl,-z,noexecstack", "-o","build/transport")
+    run(*([emu] if emu else []),"build/transport")

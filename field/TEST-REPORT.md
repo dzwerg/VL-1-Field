@@ -2,14 +2,15 @@
 
 ## Ergebnis
 
-Blackfin-Build, Pack-Prüfung, Hosttests und der Vergleich gegen die ursprüngliche Voice sind bestanden. Der Hardwaretest des Nutzers mit Pack 1 ergab ein Quietschen bei hohen Piano-Noten. **Pack 2 wurde nur am Rechner geprüft.** Klang und Bedienbarkeit dieser Version am Gerät, dessen reale Voice-Stealing-Entscheidung, Snapshot-Dateien, Neustart und sichere Dauerpolyphonie bleiben offen.
+Blackfin-Build, Pack-Prüfung, Hosttests und der Vergleich gegen die ursprüngliche Voice sind bestanden. Der Hardwaretest des Nutzers mit Pack 1 ergab ein Quietschen bei hohen Piano-Noten. **Pack 3 wurde nur am Rechner geprüft.** Klang und Bedienbarkeit dieser Version am Gerät, dessen reale Voice-Stealing-Entscheidung, Snapshot-Dateien, Neustart und sichere Dauerpolyphonie bleiben offen.
 
 | Merkmal | Wert |
 | --- | --- |
-| Datei | [dzvl1.pack](dzvl1.pack), 30.408 Byte |
-| SHA-256 | `dfd7fe5520dfb3dd82c7c033becdd61997db37b96cb2d4ca815d176dfd3b8f6b` |
-| Ziel | OP-1 Field 1.7.3+0, Format 3, Pack 2, Level 10, More 1 |
-| open-field | `b31dea4376602dde141de8d6001ef9d196b19e75`, veröffentlichte Base 87 |
+| Datei | [dzvl1.pack](dzvl1.pack), 37.860 Byte |
+| SHA-256 | `ba905771810e56fb34bee614e4f36bdb6cc3519b3e40488ba6bd8f99a6fa704e` |
+| Ziel | OP-1 Field 1.7.3+0, Format 3, Pack 3, Level 10, More 1 |
+| open-field | `b31dea4376602dde141de8d6001ef9d196b19e75`, Base 87 |
+| Zweiter Build | open-field `f48a45de6170eb35a0a2bc0e57413b5c25065ba5`, Base 88 |
 | open-xy | `f10f6bdc397b2766bb02ee68041687fcc478bdd1` |
 | Original-DSP | `892545cfb22e7dee94358f735e5d2291f19cc2ea` |
 
@@ -24,11 +25,37 @@ Blackfin-Build, Pack-Prüfung, Hosttests und der Vergleich gegen die ursprüngli
 
 | Bereich | Geprüft |
 | --- | --- |
-| Binärformat | CRC, kein Firmware-Patch, alle 11 Importe von Base 87 angeboten. Platzierung hinter der veröffentlichten Base wurde Byte für Byte mit einer neuen Blackfin-Linker-Ausgabe verglichen. |
+| Binärformat | CRC, kein Firmware-Patch, alle 15 Importe von Base 87 und 88 angeboten. Platzierung hinter der veröffentlichten Base wurde Byte für Byte mit einer neuen Blackfin-Linker-Ausgabe verglichen. |
 | Bank | 18 unterschiedliche Codes. Jede JSON-Datei im Pack gefunden und die acht Reglerwerte mit der dokumentierten 0–32767-Spanne zurückgerechnet. Alle sechs Originalprogramme mit der Quelltabelle abgeglichen. Die 17 spielbaren Programme lieferten Audio. |
 | DSP | Jede Ziffer 0–9 an jeder der acht Positionen, alle drei Oktaven, alle Cent- und Clock-Werte, Ausgang 0 und 100, Halten, Ausklingen und vorzeitiges Loslassen. 20.000 wechselnde Blöcke mit sechs Stimmen sowie 50.000 Benchmark-Blöcke je Laststufe. ASan und UBSan ohne Befund. |
 | 32-Bit-Card | Echte Callbacks und SDK-Header. FRESH ohne Note, BEGINS, ENDS, beide gleichzeitig, Wiederverwendung des ersten von sechs Stimmenspeichern für Note sieben, Puffergrenzen, auslaufende und inaktive Stimmen sowie zu kurzer Block. |
 | Bedienung und Speicher | Simulierte Encoder, Shift, Seitenwechsel, 100 Randomisierungen und Zeichenkoordinaten. Acht Regler über Testfunktionen. Der echte SDK-Code aus `build_b64_more.cpp` serialisierte vier über die Encoder veränderte Werte und las sie als `[-1,23,-8,100]` in einem anderen Slot wieder ein. Keine Firmware-Dateizugriffe. |
+
+## WP8 mit Pack 3
+
+Die Builds mit den beiden oben genannten SDK-Ständen erzeugten identische Pack-Dateien. Die drei registrierten Komponenten sind die Engine `dzvl1`, der Synth-Sequencer `vl1-keys` und der Notenempfänger `vl1-rec`. Das Rezept behält 30.000 Zyklen und 64 Byte je Stimme bei. Die Schutzmechanismen der Base sind unverändert.
+
+### Wiederholung unter Linux
+
+Nach dem Build zusätzlich `python field/tests/run.py ../open-field --transport` ausführen. Für den erweiterten Test muss der Compiler statische i386-Programme mit C++-Standardbibliothek bauen können, etwa mit `g++-multilib`. Über `CXX32` kann ein eigener Compilerpfad angegeben werden. Der Test erzeugt unter `field/build/` sechs PPM-Bilder mit dem SDK-Zeichencode. [Vorschau der Wiedergabe](tests/lcd.png).
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Sequencer | Die vom Pack-Tool generierte Card wurde mit `engine.cpp`, `build_r6_seq.cpp`, `seq_sim_r5.h` und `build_r6b_paint.cpp` als i386-Programm getestet. Die SDK-Simulation protokolliert die an das Instrument übergebenen Noten. Keine vom SDK verweigerten Aufrufe. |
+| REC und PLAY | Zwei Ticks Vorlauf, Töne mit drei und vier Ticks Länge, zwei Ticks Pause, unterschiedliche Anschlagstärken, STOP bei noch gehaltener Note, Schleifenanfang, überlappende Noten, MIDI 0 und 127, leerer Speicher und Grenze von 100 Noten geprüft. |
+| LIFT und DROP | Gemeinsame Schrittfolge, erneuter Druck derselben Taste, Halten über 120 Ticks, Übergabe bei überlappenden Tasten, spätes Loslassen und Umlauf zum ersten Ton geprüft. |
+| Rückgabe der Tasten | Andere Modi, fremde Seite, Shift, ausgeschalteter Sequencer und abgeschaltete Engine geprüft. Wechsel zu Tape, Slotwechsel und Stop der Base beendeten die angeforderten Noten im Test. |
+| Belastung | `tests/melody.cpp` prüft unter ASan und UBSan sechs überlappende Noten plus siebte Note, 70.000 Wiederholungen derselben Tonhöhe und 200.000 wechselnde Eingaben und Ticks. Keine offenen Noten nach STOP. |
+| DSP | `dsp.h`, `tables.cpp`, die Werksbank und der Quelltext von `dz_render` sind gegenüber `56819f5` unverändert. Auch die erzeugten Blackfin-Instruktionen von `dz_render` stimmen nach Vereinheitlichung der lokalen Sprungmarken überein. Alle 128 Noten bestanden erneut. Die Messdatei `piano.csv` ließ sich bytegleich reproduzieren. |
+
+Der Hosttest speist Tasten und Noten als API-Ereignisse ein. Physische Taster, Timing unter echter Systemlast, freie Notenempfängerplätze, das Umschalten zwischen Engine und Sequencer an der Hardware sowie der tatsächliche Tape-Transport sind damit nicht geprüft.
+
+### Offener Gerätetest
+
+1. Tape sichern. Mit niedriger Lautstärke beginnen. `vl1-keys` einschalten, zu T1 zurückkehren und **STOP** im LCD prüfen. REC, zwei Noten mit Pause und STOP spielen. Das Tape soll stillstehen.
+2. Mit PLAY zwei Durchläufe abhören. Mit STOP beenden und mit LIFT und DROP im Wechsel weiterspielen. Tasten überlappen lassen und die ältere Taste zuerst loslassen. Die neuere Note soll weiterklingen.
+3. Bei laufender Wiedergabe T2 oder eine andere Engine wählen. Bei gehaltener One-Key-Note zu Tape wechseln. Auf ausklingende Noten und normale Tastenfunktionen achten. Mit externer Uhr wiederholen.
+4. Hohe Piano-Noten abhören und die reale Last nach dem [Messprotokoll](DSP-PERFORMANCE.md) prüfen.
 
 ## Piano über den gesamten MIDI-Bereich
 
@@ -55,7 +82,7 @@ Die stärkste verbleibende Linie im Suchbereich bei MIDI 127 liegt bei −44,26 
 - Pro Note muss die Grundtonabweichung unter 0,3 dB bleiben. Der relative Spektralfehler muss unter 25 % bis MIDI 76 und unter 8 % ab MIDI 77 liegen. Ab MIDI 77 muss jede Linie im genannten Suchbereich unter −40 dBc bleiben.
 - Der Phasenschritt beträgt gerundet `2^32 × f / 88200`. Die vorzeichenlose 32-Bit-Phase wurde nach jedem Block gegen die Sollphase modulo 2³² geprüft. `tests/dsp.cpp` prüft zusätzlich Bandgrenzen, Phasenumbruch, alle drei Oktaven und ±50 Cent mit beiden LFOs für Piano und Electro 1. Keine unerwartete Phasenabweichung oder vorzeichenbehaftete Festkommaüberläufe in den geprüften Fällen.
 
-Der normale Testlauf prüft Pack 2 gegen die Originalengine. Für den zusätzlichen Vorher-Nachher-Vergleich nach dem Build im Repository-Root ausführen. Die gemeinsame Testumgebung nutzt für beide Versionen dieselben ursprünglichen Puls- und Parametertabellen.
+Der normale Testlauf prüft den unveränderten DSP aus Pack 2 gegen die Originalengine. Für den zusätzlichen Vorher-Nachher-Vergleich nach dem Build im Repository-Root ausführen. Die gemeinsame Testumgebung nutzt für beide Versionen dieselben ursprünglichen Puls- und Parametertabellen.
 
 ```sh
 mkdir -p field/build/v1

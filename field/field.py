@@ -39,7 +39,7 @@ def prepare():
     with (BUILD / "tables.h").open("w") as out:
         subprocess.run([exe], stdout=out, check=True)
     recipe = load("recipe.json")
-    for src in ("engine.cpp", "dsp.h"):
+    for src in ("engine.cpp", "dsp.h", "melody.h", "lcd.h"):
         shutil.copyfile(ROOT / src, BUILD / src)
     recipe["sources"] = [(BUILD / f).as_posix() for f in recipe["sources"]]
     sounds = []

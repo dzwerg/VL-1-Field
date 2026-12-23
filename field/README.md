@@ -2,7 +2,7 @@
 
 [dzvl1.pack](dzvl1.pack) ist eine native Synth-Engine für open-field, gebaut für das Profil OP-1 Field OS 1.7.3+0. Sie enthält fünf klassische VL1-Instrumente, den leeren ADSR-Speicher und zwölf neue Klänge. Die sieben Pulsformen und drei Electro-Varianten entstehen synthetisch. Die Engine braucht beim Spielen weder Samples noch einen Computer.
 
-**Pack 2** begrenzt die Obertöne der Piano-Pulsform in hohen Lagen. Der [Vergleich mit der Originalengine](TEST-REPORT.md#piano-über-den-gesamten-midi-bereich) umfasst alle 128 MIDI-Noten. Der Gerätetest dieser Version steht aus. Vor dem Einsatz [Installation und Wiederherstellung](INSTALLATION.md) lesen. Für den ersten Versuch empfiehlt sich das Preset **piano**. Die Bank startet in Mono. Poly mit bis zu sechs Stimmen ist experimentell.
+**Pack 3** bringt eine neue T1-Ansicht und einen Melodiespeicher. Die Bandbegrenzung des Piano-Pulses aus Pack 2 bleibt erhalten. Der [Vergleich mit der Originalengine](TEST-REPORT.md#piano-über-den-gesamten-midi-bereich) umfasst alle 128 MIDI-Noten. Der Gerätetest dieser Version steht aus. Vor dem Einsatz [Installation und Wiederherstellung](INSTALLATION.md) lesen. Für den ersten Versuch empfiehlt sich das Preset **piano**. Die Bank startet in Mono. Poly mit bis zu sechs Stimmen ist experimentell.
 
 ## Spielen und Programmieren
 
@@ -18,6 +18,29 @@ Im Synth-Modus öffnet Shift + T1 die Engine-Liste. Dort `dzvl1` wählen. Für d
 - **Shift + Blau klicken** erzeugt einen neuen Zupf-, Tasten- oder Bläserklang. Der Generator begrenzt die Ausklingzeit, wählt hörbare Sustain-Werte und setzt höchstens einen internen LFO ein. Die vier Patch-Werte bleiben erhalten. Vorher sichern, wenn der aktuelle Klang erhalten bleiben soll.
 - **T2, dann Shift halten und Blau drehen** wählt den Spielmodus. Mono nutzt eine Stimme mit neuer Attack bei erneutem Anschlag. Poly verwendet die Stimmenvergabe des Geräts. T2 formt zusätzlich die Gesamtlautstärke. T3 und T4 bleiben für Effekt und Geräte-LFO frei.
 - Zum Speichern die aktuelle Soundtaste 1–8 zwei Sekunden halten. Das Preset liegt unter `snapshot`. [Import und Export](INSTALLATION.md#presets-sichern-und-übertragen) umfassen auch die zusätzlichen Patch-Werte.
+
+![T1 bei laufender Wiedergabe, gerendert am Rechner](tests/lcd.png)
+
+Die obere Zeile zeigt die Seite und den Transport. Darunter stehen der Instrumentenname zur gewählten Wellenform, zwei Perioden der Pulsfolge und der achtstellige ADSR-Code. Die Unterstriche markieren die vier gerade editierbaren Ziffern. Rechts unten zeigt das LCD die Position und die Zahl gespeicherter Noten.
+
+## Melodie aufnehmen und spielen
+
+1. Im Synth-Modus einen Klang von `dzvl1` wählen. **Shift + Sequencer** öffnet die Sequencer-Liste. Mit Blau **vl1-keys** wählen und per Klick auf Blau oder mit der Sequencer-Taste einschalten.
+2. Zurück zu **T1** gehen und den Sequencer eingeschaltet lassen. Vor REC auf **STOP** im LCD achten. Bei **SEQ OFF** bleiben die normalen Tape-Funktionen des OP-1 aktiv.
+3. **REC** kurz drücken, die Melodie spielen und **STOP** drücken. **PLAY** startet die Schleife. Alternativ bei gestopptem Transport **LIFT** und **DROP** im eigenen Rhythmus spielen.
+
+| Taste ohne Shift auf der aktiven T1-Seite | Funktion bei eingeschaltetem vl1-keys |
+| --- | --- |
+| REC | Beginnt eine neue Aufnahme und ersetzt die bisherige Melodie sofort. |
+| PLAY | Schließt eine laufende Aufnahme ab und spielt ab Anfang in Schleife. Bei leerem Speicher bleibt der Transport stehen. |
+| STOP | Beendet Aufnahme oder Wiedergabe, lässt die eigenen Noten ausklingen und setzt die Position zurück. |
+| LIFT oder DROP | Bei STOP mit gespeicherten Noten spielt jeder Druck den nächsten Ton. Die beiden Tasten teilen sich die Position. Nach der letzten Note folgt die erste. |
+
+Die Aufnahme speichert bis zu **100 Noten im RAM** einschließlich Anschlagstärke, Pausen und Notenlänge. Die Uhr läuft ab REC mit 96 Impulsen je Viertelnote. Auch Stille vor dem ersten Ton und vor STOP wird aufgenommen. PLAY folgt dem aktuellen Tempo und benötigt bei externer Synchronisation laufende Clock-Impulse. Die 101. Note beendet die Aufnahme und wird verworfen. Ein neuer REC-Druck oder ein Neustart löscht die Melodie. Sie gehört keinem Preset und bleibt beim Klangwechsel im laufenden Betrieb erhalten.
+
+Bei ONE KEY bestimmt die Haltedauer der Taste die Notenlänge. Loslassen löst das normale Note-Off aus. Bei überlappenden Tastendrücken übernimmt die zuletzt gedrückte Taste. Akkorde werden in der Reihenfolge der Anschläge durchlaufen. Beim automatischen Abspielen bestimmt T2, ob mehrere Noten gleichzeitig klingen.
+
+Beim Verlassen der T1-Seite stoppt der interne Transport. Auf anderen Seiten und bei anderen Engines, mit Shift oder bei ausgeschaltetem Sequencer gelten die normalen OP-1-Funktionen. Auch LIFT und DROP bei leerem Speicher oder während REC und PLAY bleiben frei. Die Wiedergabe sendet keine zusätzlichen MIDI-Noten nach außen.
 
 ## VL1-Code
 

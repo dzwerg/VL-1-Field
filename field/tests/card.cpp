@@ -155,3 +155,10 @@ extern "C" void _start() {
     int status = run();
     asm volatile("int $0x80" : : "a"(1), "b"(status));
 }
+
+// No active sequencer in this harness. Transport tests use the base's real
+// note ledger separately in transport.cpp.
+extern "C" unsigned op1f_mask() { return 0; }
+extern "C" void op1f_unmask(unsigned) {}
+extern "C" int op1f_note_on(const Op1fCard*,unsigned,unsigned,unsigned) { __builtin_trap(); }
+extern "C" int op1f_note_off(const Op1fCard*,unsigned,unsigned) { __builtin_trap(); }

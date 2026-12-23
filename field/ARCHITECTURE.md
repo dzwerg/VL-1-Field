@@ -2,9 +2,9 @@
 
 ## Systemgrenze
 
-`field/engine.cpp` ist der einzige für Blackfin kompilierte C++-Übersetzungsbaustein. Dazu kommt die von open-field erzeugte Card-Assembly. Die Card registriert genau einen Synth (Level 10, Engine-Ask, Mono-Ausgabekanal pro Stimme). Sie importiert die Erweiterung `op1f_more_1`. Das Pack installiert keine Firmware-Patches und enthält keine Firmwaredaten. Der Host benötigt beim Bauen keinen DPF-Checkout.
+`field/engine.cpp` ist der einzige für Blackfin kompilierte C++-Übersetzungsbaustein. Dazu kommt die von open-field erzeugte Card-Assembly. Die Card registriert einen Synth (Level 10, Mono-Ausgabekanal pro Stimme), den Synth-Sequencer `vl1-keys` und den Notenempfänger `vl1-rec`. Sie importiert die Erweiterung `op1f_more_1`. Das Pack installiert keine Firmware-Patches und enthält keine Firmwaredaten. Der Host benötigt beim Bauen keinen DPF-Checkout.
 
-Der Fork und [linuxmao-org/VL1-emulator](https://github.com/linuxmao-org/VL1-emulator/tree/892545cfb22e7dee94358f735e5d2291f19cc2ea) standen bei der Analyse beide auf `892545cfb22e7dee94358f735e5d2291f19cc2ea`. Die ursprünglichen DSP-Dateien bleiben für den Vergleich erhalten. Desktop-Audioanbindung, UI, Rechner, Rhythmus und Sequencer entfallen im Pack.
+Der Fork und [linuxmao-org/VL1-emulator](https://github.com/linuxmao-org/VL1-emulator/tree/892545cfb22e7dee94358f735e5d2291f19cc2ea) standen bei der Analyse beide auf `892545cfb22e7dee94358f735e5d2291f19cc2ea`. Die ursprünglichen DSP-Dateien bleiben für den Vergleich erhalten. Desktop-Audioanbindung, Desktop-UI, Rechner, Rhythmus und der ursprüngliche Sequencer entfallen im Pack.
 
 ## Signalweg
 
@@ -43,6 +43,18 @@ Die [open-field-Engine-API](https://github.com/LaP0573/open-field/blob/b31dea437
 Die Firmware entscheidet über Mono, Legato und die Vergabe der bis zu sechs Stimmen. Sie übernimmt Velocity, Pan, Mischung und ihre eigene T2-Amplitudenhüllkurve. Die interne VL1-Steuerung ist für den nichtlinearen Klangverlauf nötig. Sie steuert den Eingang des RC-Modells. Die Werksbank verwendet T2 mit schnellem Attack, maximalem Sustain, langem Ausklang und Mono. Ein kurzer T2-Release kann die interne Release-Phase hörbar abschneiden.
 
 Als Referenz dienten Rezept, Eingabe, Display und Zusatzspeicher von [analogBEAST-field experimental-v1.3](https://github.com/dzwerg/analogBEAST-field/tree/dd6cdc1de329f50190b910adbcdaa527dc46898a/analogbeast_field). Das Vierer-Raster, der rote Seitenwechsel und die Aufteilung von Eingabe und Frame folgen diesem Bedienmuster. Eigene Zähler sammeln Encoder-Ereignisse. Nur der Frame-Callback schreibt Parameter und zeichnet die T1-Seite auf 480 × 224 Pixel. Die Pulsanzeige zeigt die Grundform. Die acht Ziffern kommen aus `op1f_param_heard`.
+
+## Transport und Display ab Pack 3
+
+Die [Level-5-API](https://github.com/LaP0573/open-field/blob/f48a45de6170eb35a0a2bc0e57413b5c25065ba5/docs/level-5.md) erlaubt `op1f_note_on/off` für das aktuell gewählte Instrument nur aus den zugelassenen Callbacks einer Card mit dem dort gewählten Sequencer. Deshalb enthält dieselbe Card einen Synth-Sequencer. Die Engine bleibt an Index 0, der Sequencer steht an Index 1 und der Notenempfänger an Index 2. Die Auswahl erfolgt am Gerät. Das Pack ersetzt keinen anderen Sequencer automatisch.
+
+- `dz_hear` hört bei REC ausschließlich Noten des Synth-Hosts. Die Klaviatur bleibt beim Instrument. Der Empfänger gibt selbst keine Noten aus. Die Base hat Platz für acht Notenempfänger und 16 zusätzliche Sequencer. Bei fehlender Registrierung das Startprotokoll prüfen.
+- `melody.h` hält 100 Einträge mit Tonhöhe, Velocity, Start, Ende und einer von sechs Zuordnungen für überlappende Noten. Der siebte gleichzeitige Anschlag beendet den ältesten offenen Eintrag. Gleiche Tonhöhe schließt den vorigen Eintrag ab. Die kleinste Dauer beträgt einen Tick. Pro Tick verarbeitet PLAY bis zu sechs Anschläge. Schnellere Folgen innerhalb eines einzelnen Ticks können zusammenfallen.
+- `dz_tick` folgt den 96 Impulsen je Viertelnote der Base. Die Schleifenlänge ergibt sich aus der Aufnahme bis STOP einschließlich offener Noten. LIFT und DROP starten die Note direkt aus `dz_input`. Das Ende gehört der Taste, die die aktuelle Note gestartet hat. Jeder Anschlag erhält eine eigene Kennung für Wiederholungen derselben Tonhöhe.
+- `op1f_mask` schützt kurze Zustandsänderungen. Die Ausgabe gleicht angeforderte und gesendete Noten ab, zuerst alle fälligen Note-Offs. Sie ruft die Base außerhalb der Sperre und nur aus Input oder Tick mit `OP1F_NOTE_NO_MIDI` auf. Bei RUN_STOP beendet die Base ihre noch offenen Noten. Gleichzeitiges manuelles Spielen derselben Tonhöhe kann sich wegen der Zuordnung nach Tonhöhe auf die Wiedergabe auswirken.
+- Die Basis für die Belegung sind [Op1fInput, Op1fKindHead und Op1fSequencer](https://github.com/LaP0573/open-field/blob/f48a45de6170eb35a0a2bc0e57413b5c25065ba5/module/build_r6e_card.h), die [Tastenliste](https://github.com/LaP0573/open-field/blob/f48a45de6170eb35a0a2bc0e57413b5c25065ba5/docs/base.md) und der Abgleich der Nummern mit [op1emu](https://github.com/atticusmas/op1emu/blob/e6994c87f0b3585e68badab5ea9ba60f545893b9/web/keymap.json). LIFT/DROP sind 10/11, REC/PLAY/STOP sind 33/34/35. Nur eigene Eingaben auf der sichtbaren, aktiven Engine-Seite in Modus 0 werden übernommen. Die Sequencer-Seite in Modus 7 zeigt eine Anleitung.
+- Navigationstasten lösen die eigenen Noten bereits vor der Weitergabe. Bei einem vom Display gemeldeten Seiten- oder Slotwechsel verwirft der nächste geeignete Eingabe- oder Tick-Callback die vorherige Sitzung. Ohne externe Clock kann die Freigabe dann bis zur nächsten solchen Eingabe warten. `shown` und `frame` dürfen keine Noten senden.
+- `lcd.h` zeichnet mit den RGB565-Helfern der Base. Die kleinen Siebensegmentziffern zeigen die acht aktuell hörbaren Werte. Der Melodiespeicher ist statisch und getrennt vom DSP und vom Presetformat.
 
 ## Preset-Vertrag
 

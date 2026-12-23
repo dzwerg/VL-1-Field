@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "build_r6e_card.h"
 #include "dsp.h"
+#include "melody.h"
 
 using namespace vl;
 extern "C" const Op1fCard op1f_card_dzvl1 OP1F_NAMED("op1f_card_dzvl1");
@@ -24,11 +25,17 @@ extern "C" void dz_render(const Op1fVoiceBlock* b) {
     voice.render(b->out, b->values, extra, b->step);
 }
 
+extern "C" void dz_tick(const Op1fTick*) OP1F_NAMED("dz_tick");
+extern "C" void dz_hear(const Op1fNote*) OP1F_NAMED("dz_hear");
+extern "C" void dz_run(unsigned,unsigned) OP1F_NAMED("dz_run");
+extern "C" int dz_playing(unsigned) OP1F_NAMED("dz_playing");
+extern "C" void dz_seq_shown(unsigned,unsigned) OP1F_NAMED("dz_seq_shown");
+
 namespace {
 const Op1fCard* const card = &op1f_card_dzvl1;
-const unsigned ink = OP1F_COLOUR(219,226,228), dim = OP1F_COLOUR(111,126,133);
-const unsigned colors[] = {OP1F_COLOUR(98,172,226), OP1F_COLOUR(222,160,79),
-                           OP1F_COLOUR(188,195,198), OP1F_COLOUR(249,85,62)};
+Melody song;
+volatile unsigned seqFlags, generation, epoch, playing;
+bool seqStood;
 const char names[][10] = {"PIANO","FANTASY","VIOLIN","FLUTE","GUITAR 1","GUITAR 2",
                           "HORN","ELECTRO 1","ELECTRO 2","ELECTRO 3"};
 const char labels[][10] = {"WAVE","ATTACK","DECAY","SUSTAIN","TIME","RELEASE",
@@ -102,43 +109,43 @@ void number(char* out, int x) {
     *out = 0;
 }
 
-void draw(void* c, unsigned p, const int* d) {
-    op1f_paint_text(c,16,12,"DZ VL1 FIELD",ink,2);
-    op1f_paint_text(c,350,12,pages[p],dim,2);
-    op1f_paint_box(c,16,36,448,1,dim);
-    // One period of the actual pulse train, and the eight heard digits.
-    int wave = d[0] < 7 ? d[0] : d[0]-7;
-    int last = 0;
-    for (int i = 0; i < 64; ++i) {
-        int y = pulses[(wave << 9) + (i << 3)] ? 54 : 86;
-        int x = 16 + 3*i;
-        if (i && last != y) op1f_paint_box(c,x,54,2,34,colors[0]);
-        op1f_paint_box(c,x,y,3,2,colors[0]);
-        last = y;
-    }
-    op1f_paint_text(c,16,98,names[d[0]],ink,2);
-    for (int i = 0; i < 8; ++i) {
-        char digit[] = {char('0'+d[i]),0};
-        int x = 240 + 28*i;
-        bool active = int(p) == (i >> 2);
-        op1f_paint_text(c,x,55,digit,active ? colors[i&3] : ink,4);
-        if (active) op1f_paint_box(c,x,92,20,3,colors[i&3]);
-    }
-    op1f_paint_text(c,240,105,"VL1 PROGRAM",dim,1);
-    for (int k = 0; k < 4; ++k) {
-        int x = 16 + 116*k, i = 4*p+k;
-        op1f_paint_box(c,x,128,100,3,colors[k]);
-        op1f_paint_text(c,x,142,labels[i],colors[k],2);
-        char value[6];
-        number(value,d[i]);
-        op1f_paint_text(c,x,166,value,ink,3);
-    }
-    op1f_paint_text(c,16,204,"SHIFT + BLUE CLICK   RANDOM",dim,1);
-    op1f_paint_text(c,350,204,"RED CLICK   PAGE",dim,1);
+// A display callback may invalidate a session, but cannot send notes.
+// Consume the change in the next eligible input or clock callback.
+bool visible() {
+    return flags == OP1F_SHOWN_UP && slot < 8 && !(seqFlags & OP1F_SHOWN_UP);
 }
+void syncPage() {
+    if (epoch != generation) {
+        epoch = generation;
+        song.stop();
+    }
+}
+
+// One dispatcher owns the note API even if a key interrupts a tick. The
+// interrupted dispatcher sees the new gates after returning from the base.
+void dispatch() {
+    unsigned mask = op1f_mask();
+    playing = song.mode == Playing || song.held;
+    if (song.dispatching) { op1f_unmask(mask); return; }
+    song.dispatching = true;
+    for (unsigned i=0; i<4*Melody::Voices; ++i) {
+        bool on;
+        unsigned word = song.next(on);
+        if (!word) break;
+        op1f_unmask(mask);
+        if (on) op1f_note_on(card,word&127,(word>>8)&127,OP1F_NOTE_NO_MIDI);
+        else op1f_note_off(card,word&127,OP1F_NOTE_NO_MIDI);
+        mask = op1f_mask();
+    }
+    song.dispatching = false;
+    op1f_unmask(mask);
+}
+
+#include "lcd.h"
 } // namespace
 
 extern "C" void dz_shown(unsigned where, unsigned how) {
+    bool changed = where != slot || flags != how;
     if (!(how & OP1F_SHOWN_UP) || where != slot) {
         for (unsigned i = 0; i < 12; ++i) seen[i] = turns[i];
         rolled = rolls;
@@ -146,16 +153,80 @@ extern "C" void dz_shown(unsigned where, unsigned how) {
     }
     slot = where;
     flags = how;
+    if (changed) ++generation;
+}
+
+extern "C" void dz_seq_shown(unsigned host, unsigned how) {
+    seqFlags = host == 0 ? how : 0;
+}
+
+extern "C" void dz_run(unsigned host, unsigned how) {
+    if (host) return;
+    unsigned mask = op1f_mask();
+    song.stop();
+    playing = 0;
+    song.enabled = how == OP1F_RUN_ON;
+    // On RUN_STOP the base releases its ledger after this callback.
+    if (!song.enabled)
+        for (unsigned i=0; i<Melody::Voices; ++i) song.sent[i] = 0;
+    op1f_unmask(mask);
+}
+
+extern "C" int dz_playing(unsigned host) {
+    return !host && visible() && epoch == generation && playing;
+}
+
+extern "C" void dz_hear(const Op1fNote* e) {
+    if (e->bytes < 24 || e->host || e->note > 127 || e->what > OP1F_NOTE_BEGINS ||
+        (e->what == OP1F_NOTE_BEGINS && (!e->velocity || e->velocity>127))) return;
+    unsigned mask = op1f_mask();
+    if (visible() && epoch==generation && song.enabled && song.mode==Recording)
+        song.hear(e->note, e->what == OP1F_NOTE_BEGINS ? e->velocity : 0);
+    op1f_unmask(mask);
+}
+
+extern "C" void dz_tick(const Op1fTick* t) {
+    if (t->bytes < 32 || t->host) return;
+    unsigned mask = op1f_mask();
+    // Returning to the synth can resume ticks without another RUN_ON.
+    song.enabled = true;
+    bool changed = epoch != generation || song.mode == Playing;
+    syncPage();
+    if (visible()) song.tick();
+    op1f_unmask(mask);
+    if (changed) dispatch();
 }
 
 extern "C" int dz_input(const Op1fInput* e) {
-    if (e->bytes < 36 || !e->mine || !(flags & OP1F_SHOWN_UP)) return 0;
+    if (e->bytes < 36) return 0;
+    bool mine = e->mine && !e->mode && visible();
+    bool down = e->what == OP1F_DOWN || e->what == OP1F_DOWN_SHIFT;
+    bool transport = e->key == Lift || e->key == Drop || (e->key >= Rec && e->key <= Stop);
+    // End gates before handing navigation back to the unit, even if its
+    // external clock is paused. An up can arrive after the page changed.
+    bool shifted = e->shift || e->what == OP1F_DOWN_SHIFT;
+    bool slotKey = (e->key>=16 && e->key<=20) || (e->key>=45 && e->key<=47);
+    bool leaves = down && ((e->key>=2 && e->key<=9 && (e->key!=6 || shifted)) ||
+                           slotKey || e->key==21 || e->key==43 || e->key==44);
+    if ((transport && (down || e->what==OP1F_UP)) || leaves) {
+        unsigned mask = op1f_mask();
+        syncPage();
+        bool took = false;
+        if (song.enabled) {
+            if (!mine || leaves) song.stop();
+            else if (!down || !shifted)
+                took = song.button(e->key,down);
+        }
+        op1f_unmask(mask);
+        dispatch();
+        return took;
+    }
+    if (!mine) return 0;
     if (e->what == OP1F_TURN && e->key < 4) {
         turns[4*bank(e->shift)+e->key] += unsigned(e->turn / 1024);
         return 1;
     }
     if (e->what != OP1F_DOWN && e->what != OP1F_DOWN_SHIFT) return 0;
-    bool shifted = e->shift || e->what == OP1F_DOWN_SHIFT;
     if (e->key == 54 && shifted) { ++rolls; return 1; }
     if (e->key != 57) return 0;
     unsigned next = page + (shifted ? 2 : 1);
@@ -166,7 +237,10 @@ extern "C" int dz_input(const Op1fInput* e) {
 extern "C" void dz_frame(const Op1fFrame* now) {
     if (now->bytes < 40) return;
     if (!stood) stood = op1f_page_stand_in(card,0,0) != 0;
-    if (now->page != card || !now->canvas || !(flags & OP1F_SHOWN_UP)) return;
+    if (!seqStood) seqStood = op1f_page_stand_in(card,1,0) != 0;
+    if (now->page != card || !now->canvas) return;
+    if (seqFlags & OP1F_SHOWN_UP) { drawSequencer(now->canvas); return; }
+    if (!(flags & OP1F_SHOWN_UP) || now->mode) return;
     int values[12];
     if (flags & OP1F_SHOWN_OFF)
         op1f_paint_text(now->canvas,20,90,"DZ VL1 FIELD OFF",colors[3],3);

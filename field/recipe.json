@@ -1,5 +1,5 @@
 {
-  "name": "dzvl1", "version": 2, "interface": 1, "build": "build_dzvl1",
+  "name": "dzvl1", "version": 3, "interface": 1, "build": "build_dzvl1",
   "sources": ["engine.cpp", "dzvl1_card.s"], "named": true, "sum": true,
   "card": {
     "level": 10, "frame": "dz_frame", "input": "dz_input",
@@ -24,6 +24,12 @@
         {"name":"clock", "low":-9, "high":9, "start":4},
         {"name":"output", "low":0, "high":100, "start":80}
       ]
+    }, {
+      "kind": "sequencer", "name": "vl1-keys", "synth_only": true, "all_midi": true,
+      "tick": "dz_tick", "key": null, "run": "dz_run", "octave": null,
+      "playing": "dz_playing", "shown": "dz_seq_shown"
+    }, {
+      "kind": "notes", "name": "vl1-rec", "note": "dz_hear"
     }]
   }
 }
