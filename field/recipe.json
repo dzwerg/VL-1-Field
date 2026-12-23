@@ -1,0 +1,35 @@
+{
+  "name": "vl1field", "version": 7, "interface": 1, "build": "build_vl1field",
+  "sources": ["engine.cpp", "vl1field_card.s"], "named": true, "sum": true,
+  "card": {
+    "level": 10, "frame": "dz_frame", "input": "dz_input",
+    "pick": null, "pictures": false, "folders": [],
+    "asks": [{
+      "kind": "engine", "name": "vl1field", "label": "vl-1 field", "stereo": false,
+      "cycles": 30000, "voice_bytes": 64, "voice_align": 4,
+      "render": "dz_render", "reset": null, "shown": "dz_shown",
+      "params": [
+        {"name":"wave", "low":0, "high":9, "start":0},
+        {"name":"attack", "low":0, "high":9, "start":0},
+        {"name":"decay", "low":0, "high":9, "start":4},
+        {"name":"sustain", "low":0, "high":9, "start":5},
+        {"name":"time", "low":0, "high":9, "start":3},
+        {"name":"release", "low":0, "high":9, "start":2},
+        {"name":"vibrato", "low":0, "high":9, "start":0},
+        {"name":"tremolo", "low":0, "high":9, "start":0}
+      ],
+      "more": [
+        {"name":"octave", "low":-1, "high":1, "start":0},
+        {"name":"cents", "low":-50, "high":50, "start":0},
+        {"name":"clock", "low":-9, "high":9, "start":4},
+        {"name":"output", "low":0, "high":100, "start":80}
+      ]
+    }, {
+      "kind": "sequencer", "name": "vl-1-onekey", "label": "vl-1-onekey", "synth_only": true, "all_midi": true,
+      "tick": "dz_tick", "key": null, "run": "dz_run", "octave": null,
+      "playing": "dz_playing", "shown": "dz_seq_shown"
+    }, {
+      "kind": "notes", "name": "vl1field-rec", "note": "dz_hear"
+    }]
+  }
+}

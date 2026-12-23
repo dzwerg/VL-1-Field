@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "version": 7,
+      "date": "2026-12-23",
+      "items": [
+        "First public release as VL-1 Field and VL-1 OneKey.",
+        "New engine ID and preset folder.",
+        "Full-screen retro LCD and temporary popups for all four encoders.",
+        "Universal OneKey recording and playback; unchanged DSP and anti-aliasing fix."
+      ]
+    }
+  ]
+}
