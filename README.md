@@ -9,6 +9,24 @@ A native, VL-1-inspired synthesizer and universal OneKey melody sequencer for Te
 - **VL-1 OneKey**: record up to 100 notes, loop playback, and advance notes with LIFT/DROP on compatible synths.
 - Native Blackfin DSP, no samples or computer needed during use. Mono by default; six-voice operation remains experimental.
 
+## Why the VL-1 belongs on the OP-1
+
+**The original inspiration meets the instrument it helped inspire.**
+
+The Casio VL-Tone (VL-1) brought synthesizer programming, a melody memory and its distinctive two-button One-Key Play feature into a small, portable instrument in the early 1980s. Decades later, the VL-1 became one of the design inspirations for Teenage Engineering's OP-1.
+
+This connection is not just a visual comparison. Teenage Engineering co-founder Jesper Kouthoofd has described his fascination with early Japanese electronic instruments, including the Casio VL-Tone, and his desire to combine the workflow of affordable synthesizers, effects and a four-track recorder in a single portable machine.
+
+- **[Dream Machine — Damian Kulash interviews Jesper Kouthoofd about the OP-1](https://vimeo.com/71089276)** — the original video interview about the instrument and its inspirations.
+- **[PUSH TURN MOVE — Instant Fun with Limitations, p. 118 (2018 sample)](https://cdn.mtflabs.net/wp-content/uploads/2018/06/16210656/BJOOKS_SAMPLE-PAGES.pdf#page=14)** — Kouthoofd discusses the VL-Tone and the portable workflow that shaped the OP-1.
+- **[Fast Company — How Teenage Engineering's OP-1 synth went from cult to classic (2022)](https://www.fastcompany.com/90712641/teenage-engineering-op-1-synthisizer)** — explicitly identifies the VL-1 as an influence on the OP-1's design.
+
+VL-1 Field brings that heritage full circle. It adds the classic eight-digit sound programming, VL-1-style synthesis, a retro LCD and One-Key melody playback to the OP-1 Field. The universal VL-1 OneKey sequencer also brings this distinctive way of playing a melody to other compatible synthesizers.
+
+**From the VL-1 to the OP-1, and back again.**
+
+An independent open-source tribute made possible by the VL1-emulator and open-field communities, not an official Casio or Teenage Engineering product.
+
 Pack 7 uses new engine and preset identifiers. Back up your patches and remove the previous `dzvl1.pack` before installing. Pack 6 was tested on the device by the maintainer; Pack 8 has passed build, pack validation and UI host tests, but has not yet been device-tested.
 
 Thanks to PolyValens, Jean Pierre Cimalando, the linuxmao-org VL1-emulator contributors and the open-field developers. See [third-party notices](field/THIRD-PARTY-NOTICES.md). The original desktop source and its licensing remain intact below.
