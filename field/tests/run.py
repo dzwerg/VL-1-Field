@@ -71,6 +71,8 @@ run("build/sanitized",*bank.values())
 run(*cc,"-fsanitize=address,undefined","-fno-sanitize-recover=all","-no-pie",
     "tests/melody.cpp","-o","build/melody")
 run("build/melody")
+run(*cc, "-I", sdk/"module", "tests/ui.cpp", "-o", "build/ui")
+run("build/ui")
 run("g++","-m32","-std=c++14","-O2","-DOP1F_HOST","-ffreestanding","-nostdlib",
     "-static","-fno-stack-protector","-I.","-Ibuild","-I",sdk/"module",
     "tests/card.cpp","engine.cpp","-o","build/card")

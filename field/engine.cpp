@@ -47,6 +47,10 @@ const char pages[][10] = {"01 SHAPE","02 MOTION","03 PATCH"};
 // producer word, so a turn arriving during a redraw survives to the next.
 volatile unsigned turns[12], rolls, slot, flags, page;
 unsigned seen[12], rolled, seed = 0x564c3101u;
+// One producer word: upper bits count turns, low nibble identifies the
+// last parameter. Frame reads it without clearing producer state.
+volatile unsigned turnMark, popupReset, resetMark, helpHeld;
+unsigned drawnTurn, drawnReset, popupAt, popupIndex = 12;
 bool stood;
 
 unsigned bank(unsigned shift) {
@@ -158,6 +162,8 @@ extern "C" void dz_shown(unsigned where, unsigned how) {
         for (unsigned i = 0; i < 12; ++i) seen[i] = turns[i];
         rolled = rolls;
         page = 0;
+        resetMark = turnMark;
+        ++popupReset;
     }
     slot = where;
     flags = how;
@@ -165,6 +171,8 @@ extern "C" void dz_shown(unsigned where, unsigned how) {
 
 extern "C" void dz_seq_shown(unsigned host, unsigned how) {
     seqFlags = host == 0 ? how : 0;
+    resetMark = turnMark;
+    ++popupReset;
 }
 
 extern "C" void dz_run(unsigned host, unsigned how) {
@@ -208,6 +216,18 @@ extern "C" int dz_input(const Op1fInput* e) {
     if (e->bytes < 36) return 0;
     bool down = e->what == OP1F_DOWN || e->what == OP1F_DOWN_SHIFT;
     bool shifted = e->shift || e->what == OP1F_DOWN_SHIFT;
+    // Unshifted Help is ours only when one of our own pages is visible.
+    // The matching up goes back to this card even after navigation.
+    if (e->key == 0) {
+        if (e->what == OP1F_UP && helpHeld) { helpHeld = 0; return 1; }
+        bool ownSynth = e->mine && !e->mode && flags == OP1F_SHOWN_UP && slot < 8;
+        bool ownSeq = e->mine && e->mode == 7 && seqFlags == OP1F_SHOWN_UP;
+        if (down && !shifted && (ownSynth || ownSeq)) {
+            helpHeld = 1;
+            return 1;
+        }
+        return 0;
+    }
     bool transport = e->key == Lift || e->key == Drop || (e->key >= Rec && e->key <= Stop);
     bool slotKey = (e->key>=16 && e->key<=20) || (e->key>=45 && e->key<=47);
     bool patch = down && (slotKey || (shifted && e->key==6));
@@ -237,7 +257,12 @@ extern "C" int dz_input(const Op1fInput* e) {
     // Only the DZ synth's own page may edit the synth or take its knobs.
     if (!e->mine || e->mode || flags != OP1F_SHOWN_UP || slot >= 8) return 0;
     if (e->what == OP1F_TURN && e->key < 4) {
-        turns[4*bank(e->shift)+e->key] += unsigned(e->turn / 1024);
+        unsigned i = 4*bank(e->shift)+e->key;
+        int delta = e->turn / 1024;
+        if (delta) {
+            turns[i] += unsigned(delta);
+            turnMark = ((turnMark + 16u) & ~15u) | i;
+        }
         return 1;
     }
     if (e->what != OP1F_DOWN && e->what != OP1F_DOWN_SHIFT) return 0;
@@ -245,6 +270,8 @@ extern "C" int dz_input(const Op1fInput* e) {
     if (e->key != 57) return 0;
     unsigned next = page + (shifted ? 2 : 1);
     page = next >= 3 ? next-3 : next;
+    resetMark = turnMark;
+    ++popupReset;
     return 1;
 }
 
@@ -262,11 +289,39 @@ extern "C" void dz_frame(const Op1fFrame* now) {
     else if (sound!=lastSound && lastSound>=0) cancelTransport(true);
     lastSound = sound;
     op1f_unmask(mask);
+    unsigned reset = popupReset, mark = turnMark;
+    if (drawnReset != reset) {
+        drawnReset = reset;
+        drawnTurn = resetMark;
+        popupIndex = 12;
+    }
+    if (now->page != card) {
+        drawnTurn = mark;
+        popupIndex = 12;
+    } else if (mark != drawnTurn) {
+        drawnTurn = mark;
+        popupIndex = mark & 15u;
+        popupAt = now->ms;
+    }
     if (now->page != card || !now->canvas) return;
-    if (seqFlags & OP1F_SHOWN_UP) { drawSequencer(now->canvas); return; }
+    if (seqFlags & OP1F_SHOWN_UP) {
+        drawSequencer(now->canvas);
+        if (helpHeld) drawHelp(now->canvas, 0, true);
+        return;
+    }
     if (!(flags & OP1F_SHOWN_UP) || now->mode) return;
     int values[12];
     if (flags & OP1F_SHOWN_OFF)
         op1f_paint_text(now->canvas,20,90,"DZ VL1 FIELD OFF",colors[3],3);
-    else if (edit(slot,now->ms,values)) draw(now->canvas,bank(now->shift),values);
+    else if (edit(slot,now->ms,values)) {
+        unsigned p = bank(now->shift);
+        draw(now->canvas,p,values);
+        if (helpHeld) drawHelp(now->canvas,p,false);
+        else if (popupIndex < 12 && unsigned(now->ms-popupAt) < 1500u) {
+            int value;
+            int status = popupIndex < 8 ? op1f_param_get(card,0,slot,popupIndex,&value)
+                                       : op1f_more_get(card,0,slot,popupIndex-8,&value);
+            if (!status) drawValue(now->canvas,popupIndex,value);
+        }
+    }
 }

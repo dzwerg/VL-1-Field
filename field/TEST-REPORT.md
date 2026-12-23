@@ -1,5 +1,15 @@
 # Testbericht für DZ VL1 FIELD
 
+## Pack 5 – Vollbild-LCD, Parameter-Popup und Help
+
+- Blackfin-Build unter Windows (lokales open-field SDK `0b68742684577bb3079f52a936a1e540cb945b2f`, Base 79; originaler Blackfin-Compiler); Tabellen mit Zig C++ 0.14.1 erzeugt. Pack-Formatprüfung und Relokationskontrolle bestanden.
+- `dzvl1.pack`: 41.824 Byte, SHA-256 `e24bd8838dfb538c190e8f3ba56ad3b97a643f0314d94bcf6063072755811392`.
+- Ziel-OS-Hash und alle 16 Symbolimporte identisch mit Pack 4. Alle 18 eingebetteten Presets und 19 als zusammenhängende Arrays vorhandenen DSP-Tabellen byteidentisch. Die unbenutzte Factory-Code-Tabelle ist nicht als zusammenhängendes Array enthalten. `dsp.h`, `melody.h` und `dz_render` sind unverändert.
+- Neues `tests/ui.cpp`: 12 Encoder-Popups, Anzeige an Wertebegrenzungen, Retrigger, Ablauf bei 1500 ms, Zeitüberlauf, Seitenwechsel, Help-Taste auf eigener Synth- und Sequencer-Seite und Zeichengrenzen bestanden (Host mit SDK-API-Mocks; keine Hardwareanzeige).
+- Die vollständigen Linux-DSP-/Sequencer-Regressionstests und der erneute Build mit Base 87/88 wurden für Pack 5 nicht ausgeführt. Gerätetest weiterhin offen. Die Ergebnisse darunter dokumentieren Pack 4 und frühere Stände.
+
+## Historische Ergebnisse (Pack 4 und früher)
+
 ## Ergebnis
 
 Blackfin-Build, Pack-Prüfung, Hosttests und der Vergleich gegen die ursprüngliche Voice sind bestanden. Der Hardwaretest des Nutzers mit Pack 1 ergab ein Quietschen bei hohen Piano-Noten. **Pack 4 wurde nur am Rechner geprüft.** Klang und Bedienbarkeit dieser Version am Gerät, dessen reale Voice-Stealing-Entscheidung, Snapshot-Dateien, Neustart und sichere Dauerpolyphonie bleiben offen.

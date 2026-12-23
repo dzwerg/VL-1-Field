@@ -2,11 +2,11 @@
 
 [dzvl1.pack](dzvl1.pack) ist eine native Synth-Engine für open-field, gebaut für das Profil OP-1 Field OS 1.7.3+0. Sie enthält fünf klassische VL1-Instrumente, den leeren ADSR-Speicher und zwölf neue Klänge. Die sieben Pulsformen und drei Electro-Varianten entstehen synthetisch. Die Engine braucht beim Spielen weder Samples noch einen Computer.
 
-**Pack 4** enthält außerdem [vl1-keys](#melodie-aufnehmen-und-spielen). Dieser Sequencer spielt die jeweils gewählte Synth-Engine über die Notenschnittstelle von open-field. Die Bandbegrenzung des Piano-Pulses aus Pack 2 bleibt erhalten. Der [Vergleich mit der Originalengine](TEST-REPORT.md#piano-über-den-gesamten-midi-bereich) umfasst alle 128 MIDI-Noten. Der Gerätetest dieser Version steht aus. Vor dem Einsatz [Installation und Wiederherstellung](INSTALLATION.md) lesen. Für den ersten Versuch empfiehlt sich das Preset **piano**. Die Bank startet in Mono. Poly mit bis zu sechs Stimmen ist experimentell.
+**Pack 5** enthält außerdem [vl1-keys](#melodie-aufnehmen-und-spielen). Dieser Sequencer spielt die jeweils gewählte Synth-Engine über die Notenschnittstelle von open-field. Die Bandbegrenzung des Piano-Pulses aus Pack 2 bleibt erhalten. Der [Vergleich mit der Originalengine](TEST-REPORT.md#piano-über-den-gesamten-midi-bereich) umfasst alle 128 MIDI-Noten. Der Gerätetest dieser Version steht aus. Vor dem Einsatz [Installation und Wiederherstellung](INSTALLATION.md) lesen. Für den ersten Versuch empfiehlt sich das Preset **piano**. Die Bank startet in Mono. Poly mit bis zu sechs Stimmen ist experimentell.
 
 ## Spielen und Programmieren
 
-Im Synth-Modus öffnet Shift + T1 die Engine-Liste. Dort `dzvl1` wählen. Für die vorbereiteten Sounds Shift + 1–8 drücken und den Ordner `dzvl1` wählen. T1 zeigt die Pulsform und den achtstelligen VL1-Code. Eine Encoder-Raste bewegt eine Ziffer.
+Im Synth-Modus öffnet Shift + T1 die Engine-Liste. Dort `dzvl1` wählen. Für die vorbereiteten Sounds Shift + 1–8 drücken und den Ordner `dzvl1` wählen. T1 zeigt die Pulsform und den achtstelligen VL1-Code auf einem durchgehenden Retro-LCD. Eine Encoder-Raste bewegt eine Ziffer. Beim Drehen jedes Encoders erscheint ein farblich markiertes Fenster mit Parameter und eingestelltem Wert; nach 1,5 Sekunden ohne Drehbewegung verschwindet es. Help ohne Shift gedrückt halten, um die aktuelle Encoder-Belegung zu sehen.
 
 | T1-Seite | Blau | Ocker | Grau | Rot |
 | --- | --- | --- | --- | --- |
@@ -19,16 +19,12 @@ Im Synth-Modus öffnet Shift + T1 die Engine-Liste. Dort `dzvl1` wählen. Für d
 - **T2, dann Shift halten und Blau drehen** wählt den Spielmodus. Mono nutzt eine Stimme mit neuer Attack bei erneutem Anschlag. Poly verwendet die Stimmenvergabe des Geräts. T2 formt zusätzlich die Gesamtlautstärke. T3 und T4 bleiben für Effekt und Geräte-LFO frei.
 - Zum Speichern die aktuelle Soundtaste 1–8 zwei Sekunden halten. Das Preset liegt unter `snapshot`. [Import und Export](INSTALLATION.md#presets-sichern-und-übertragen) umfassen auch die zusätzlichen Patch-Werte.
 
-![T1 bei laufender Wiedergabe, gerendert am Rechner](tests/lcd.png)
-
-Die obere Zeile zeigt die Seite und den Transport. Darunter stehen der Instrumentenname zur gewählten Wellenform, zwei Perioden der Pulsfolge und der achtstellige ADSR-Code. Die Unterstriche markieren die vier gerade editierbaren Ziffern. Rechts unten zeigt das LCD die Position und die Zahl gespeicherter Noten.
+Die obere Zeile zeigt die Seite und den Transport. Die feste Encoder-Leiste entfällt; die Belegung steht in der Help-Blase. Darunter stehen der Instrumentenname zur gewählten Wellenform, zwei Perioden der Pulsfolge und der achtstellige ADSR-Code. Die Unterstriche markieren die vier gerade editierbaren Ziffern. Rechts unten zeigt das LCD die Position und die Zahl gespeicherter Noten.
 
 ## Melodie aufnehmen und spielen
 
-![Sequencer-Seite mit 16 aufgenommenen Noten, gerendert am Rechner](tests/sequencer.png)
-
 1. Im Synth-Modus einen beliebigen Klang wählen, auch von einem eingebauten Synth oder einem anderen open-field-Pack. **Shift + Sequencer** öffnet die Sequencer-Liste. Mit Blau **vl1-keys** wählen und per Klick auf Blau oder mit der Sequencer-Taste einschalten.
-2. Vor REC auf der Sequencer-Seite **STOP** im LCD prüfen. Die Anzeige zeigt den aktuellen Ton, seine Position, die Anzahl gespeicherter Noten und bis zu 16 Anschläge in Spielreihenfolge. Die Bedientasten bleiben auf den Synth-Seiten T1 bis T4 aktiv. Bei **SEQ OFF** bleiben die normalen Tape-Funktionen des OP-1 aktiv.
+2. Vor REC auf der Sequencer-Seite **STOP** im LCD prüfen. Die LCD-Vollbildanzeige zeigt den aktuellen Ton, seine Position, die Anzahl gespeicherter Noten und bis zu 16 Anschläge in Spielreihenfolge. Help gedrückt halten, um die Transporttasten anzuzeigen. Die Bedientasten bleiben auf den Synth-Seiten T1 bis T4 aktiv. Bei **SEQ OFF** bleiben die normalen Tape-Funktionen des OP-1 aktiv.
 3. **REC** kurz drücken, die Melodie spielen und **STOP** drücken. **PLAY** startet die Schleife. Alternativ bei gestopptem Transport **LIFT** und **DROP** im eigenen Rhythmus spielen.
 
 | Taste ohne Shift im Synth-Modus | Funktion bei eingeschaltetem vl1-keys |
