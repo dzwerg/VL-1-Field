@@ -2,14 +2,14 @@
 
 A native, VL-1-inspired synthesizer and universal OneKey melody sequencer for Teenage Engineering OP-1 Field running [open-field](https://github.com/LaP0573/open-field).
 
-**Version 1.0.0 (Pack 7)** · [Download vl1field.pack](field/vl1field.pack?raw=true) · [Installation](field/INSTALLATION.md) · [Manual](field/manual.md) · [Tests](field/TEST-REPORT.md)
+**Version 1.1.0 (Pack 8)** · [Download vl1field.pack](field/vl1field.pack?raw=true) · [47-preset collection](field/vl1field-presets.zip?raw=true) · [Installation](field/INSTALLATION.md) · [Manual](field/manual.md) · [Tests](field/TEST-REPORT.md)
 
-- Ten synthesized waveforms, classic eight-digit ADSR programming, 18 presets and a randomizer.
+- Ten synthesized waveforms, classic eight-digit ADSR programming, 32 embedded presets and a randomizer.
 - Full-screen retro LCD, temporary encoder-value popups and contextual help.
 - **VL-1 OneKey**: record up to 100 notes, loop playback, and advance notes with LIFT/DROP on compatible synths.
 - Native Blackfin DSP, no samples or computer needed during use. Mono by default; six-voice operation remains experimental.
 
-Pack 7 uses new engine and preset identifiers. Back up your patches and remove the previous `dzvl1.pack` before installing. Pack 6 was tested on the device by the maintainer; Pack 7 has passed build, pack validation and UI host tests, but has not yet been device-tested.
+Pack 7 uses new engine and preset identifiers. Back up your patches and remove the previous `dzvl1.pack` before installing. Pack 6 was tested on the device by the maintainer; Pack 8 has passed build, pack validation and UI host tests, but has not yet been device-tested.
 
 Thanks to PolyValens, Jean Pierre Cimalando, the linuxmao-org VL1-emulator contributors and the open-field developers. See [third-party notices](field/THIRD-PARTY-NOTICES.md). The original desktop source and its licensing remain intact below.
 

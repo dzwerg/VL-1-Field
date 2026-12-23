@@ -1,6 +1,15 @@
 {
   "changes": [
     {
+      "version": 8,
+      "date": "2026-12-23",
+      "items": [
+        "32 presets included in the pack, with all nine SynthLib programs.",
+        "Download a complete 47-sound collection separately.",
+        "No change to the synth or OneKey DSP."
+      ]
+    },
+    {
       "version": 7,
       "date": "2026-12-23",
       "items": [

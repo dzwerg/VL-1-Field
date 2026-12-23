@@ -95,7 +95,7 @@ static void playFold(unsigned pitch, unsigned velocity) {
 static void pulses(int n) { while(n-->0) sim_seq_pulse(); }
 
 int main() {
-    assert(pack.ask_count==3 && pack.version==7 && keys.head.flags==3);
+    assert(pack.ask_count==3 && pack.version==8 && keys.head.flags==3);
     int seq=sim_seq_add(&pack,1);
     // A native synth. No DZ engine shown call at all.
     show(0);

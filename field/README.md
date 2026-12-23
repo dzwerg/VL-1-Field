@@ -1,8 +1,8 @@
 # VL-1 Field
 
-[vl1field.pack](vl1field.pack) ist eine native Synth-Engine für open-field, gebaut für das Profil OP-1 Field OS 1.7.3+0. Sie enthält fünf klassische VL1-Instrumente, den leeren ADSR-Speicher und zwölf neue Klänge. Die sieben Pulsformen und drei Electro-Varianten entstehen synthetisch. Die Engine braucht beim Spielen weder Samples noch einen Computer.
+[vl1field.pack](vl1field.pack) ist eine native Synth-Engine für open-field, gebaut für das Profil OP-1 Field OS 1.7.3+0. Sie enthält fünf klassische VL1-Instrumente, den leeren ADSR-Speicher und 26 weitere Klänge. Die sieben Pulsformen und drei Electro-Varianten entstehen synthetisch. Die Engine braucht beim Spielen weder Samples noch einen Computer.
 
-**Pack 7 (v1.0.0)** enthält außerdem [vl-1-onekey](#melodie-aufnehmen-und-spielen). Dieser Sequencer spielt die jeweils gewählte Synth-Engine über die Notenschnittstelle von open-field. Die Bandbegrenzung des Piano-Pulses aus Pack 2 bleibt erhalten. Der [Vergleich mit der Originalengine](TEST-REPORT.md#piano-über-den-gesamten-midi-bereich) umfasst alle 128 MIDI-Noten. Pack 6 wurde vom Maintainer am Gerät getestet; der Gerätetest des umbenannten Pack 7 steht aus. Vor dem Einsatz [Installation und Wiederherstellung](INSTALLATION.md) lesen. Für den ersten Versuch empfiehlt sich das Preset **piano**. Die Bank startet in Mono. Poly mit bis zu sechs Stimmen ist experimentell.
+**Pack 8 (v1.1.0)** enthält außerdem [vl-1-onekey](#melodie-aufnehmen-und-spielen). Dieser Sequencer spielt die jeweils gewählte Synth-Engine über die Notenschnittstelle von open-field. Die Bandbegrenzung des Piano-Pulses aus Pack 2 bleibt erhalten. Der [Vergleich mit der Originalengine](TEST-REPORT.md#piano-über-den-gesamten-midi-bereich) umfasst alle 128 MIDI-Noten. Pack 6 wurde vom Maintainer am Gerät getestet; der Gerätetest des Pack 8 steht aus. Vor dem Einsatz [Installation und Wiederherstellung](INSTALLATION.md) lesen. Für den ersten Versuch empfiehlt sich das Preset **piano**. Die Bank startet in Mono. Poly mit bis zu sechs Stimmen ist experimentell.
 
 ## Spielen und Programmieren
 
@@ -76,3 +76,8 @@ Der Fetch-Schritt ist für unterstützte Download-Hosts wie Windows x64 gedacht.
 Das Skript erzeugt die Tabellen, Preset-JSONs und Card-Assembly in `field/build/`, ruft `card`, `build3` und `check` auf und schreibt bei Erfolg `field/build/vl1field.pack`. Das eingecheckte [Pack](vl1field.pack) bleibt dabei unverändert. Für eine neue Bank muss die Pack-Version steigen, damit die Base fehlende Sounds erneut anlegt.
 
 [Architektur](ARCHITECTURE.md) · [Messungen](DSP-PERFORMANCE.md) · [Tests](TEST-REPORT.md) · [MIT-Lizenz](LICENSE) · [Dank und Drittanbieter](THIRD-PARTY-NOTICES.md)
+
+
+## Erweiterte Soundbank
+
+32 Sounds werden automatisch mit Pack 8 installiert. Die [vollständige Bank mit 47 unterschiedlichen Codes](vl1field-presets.zip?raw=true) enthält zusätzlich 15 Sounds als native `.aif`-Dateien; siehe [Presets](PRESETS.md).

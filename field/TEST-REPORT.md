@@ -1,5 +1,11 @@
 # Testbericht für VL-1 Field
 
+## Pack 8 – v1.1.0
+
+- Blackfin build and pack check passed: 32 embedded presets, 47,376 bytes; SHA-256 `0d7c85f53be65c42d6b2fa7240c184177a9a616dc445d502c259c91c0e6dc0a0`.
+- 47 generated AIFF-C presets passed ZIP integrity, chunk length, metadata and eight knob digit roundtrip checks. Physical USB import remains untested.
+- All 18 prior preset codes are preserved. No engine, UI or melody source changes.
+
 ## Pack 7 – v1.0.0
 
 - Native Blackfin build and pack validation passed; 41,836 bytes, SHA-256 `b15c4a9acaa2c5d311523474e8204d628a4e9b463a866fba735e638ff759c3f4`.

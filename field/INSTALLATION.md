@@ -1,6 +1,6 @@
 # Installation von VL-1 Field
 
-**Pack 7 wurde bisher nur am Rechner geprüft; Pack 6 wurde vom Maintainer am Gerät getestet.** Das Pack führt nativen Code auf dem Gerät aus. Fehler können den Start verhindern. Vorher Tapes, eigene Presets und vorhandene Packs sichern. Die inoffizielle Firmware birgt weitere Risiken einschließlich möglicher Geräteschäden und Garantieverlust. Es gelten die [Hinweise von open-field](https://github.com/LaP0573/open-field/blob/main/NOTICE.md).
+**Pack 8 wurde bisher nur am Rechner geprüft; Pack 6 wurde vom Maintainer am Gerät getestet.** Das Pack führt nativen Code auf dem Gerät aus. Fehler können den Start verhindern. Vorher Tapes, eigene Presets und vorhandene Packs sichern. Die inoffizielle Firmware birgt weitere Risiken einschließlich möglicher Geräteschäden und Garantieverlust. Es gelten die [Hinweise von open-field](https://github.com/LaP0573/open-field/blob/main/NOTICE.md).
 
 ## Voraussetzungen und Installation
 
@@ -12,7 +12,7 @@
 
 Für [One-Key-Playback](README.md#melodie-aufnehmen-und-spielen) mit dem gewünschten Synth über **Shift + Sequencer** den Eintrag `vl-1-onekey` auswählen und einschalten. Eine einzige Datei enthält Synth und Sequencer. Die Auswahl von `vl1field` als Engine ist optional. Solange **SEQ OFF** angezeigt wird, bedient REC den normalen OP-1-Transport. Der Melodiespeicher wird nicht mit Snapshots exportiert.
 
-Für eine leere Bank braucht die Base bei normaler Slotprüfung **38 freie Presetplätze** für 18 Dateien und 20 Reserveplätze. Ist zu wenig Platz vorhanden, wird die ganze Bank zurückgestellt. Vorhandene Dateien bleiben erhalten. Die Engine ist unabhängig von der Bank wählbar.
+Für eine leere Bank braucht die Base bei normaler Slotprüfung **52 freie Presetplätze** für 32 Dateien und 20 Reserveplätze. Ist zu wenig Platz vorhanden, wird die ganze Bank zurückgestellt. Vorhandene Dateien bleiben erhalten. Die Engine ist unabhängig von der Bank wählbar.
 
 ## Presets sichern und übertragen
 
@@ -26,3 +26,8 @@ Die Bedienfolgen folgen dem [OP-1 Field Guide](https://teenage.engineering/guide
 ## Entfernen und Fehlerbehebung
 
 Bei Startproblemen **Help** beim Einschalten bis zum Startbildschirm halten. Im sicheren Start bleiben die Packs inaktiv. Im Disk-Modus ausschließlich `packs/vl1field.pack` entfernen, sicher auswerfen und neu starten. Gespeicherte Sounds bleiben auf dem Gerät. Bei einer Budgetmeldung die Last reduzieren und [das Messprotokoll](DSP-PERFORMANCE.md) beachten. Die Schutzfunktionen eingeschaltet lassen.
+
+
+## Komplette Soundbank (47 Presets)
+
+[vl1field-presets.zip](vl1field-presets.zip?raw=true) entpacken und den Ordner `VL-1 Field collection` über USB/MTP in den Synth-Presetbereich `synth/` kopieren. Enthält alle 47 Sounds einschließlich der 32 eingebetteten; alternativ nur die nicht automatisch installierten Sounds kopieren. Die AIFF-C-Dateien enthalten die Syntheseparameter, kein Audiosample als Klangquelle. Import am Gerät steht noch aus. Bitte vorhandene Dateien nicht überschreiben.

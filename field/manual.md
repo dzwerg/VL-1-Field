@@ -17,4 +17,8 @@ Shift + Sequencer, select **vl-1-onekey**, activate it. Choose any compatible sy
 - Melody persists across sound changes until a new recording or reboot.
 - Outside Synth mode the normal key bindings remain in effect. If a synth page intercepts keys, use the sequencer page.
 
-Mono is recommended. Six-voice use is experimental. Pack 7 is host-tested, not yet tested on physical hardware. See [installation and recovery](INSTALLATION.md).
+Mono is recommended. Six-voice use is experimental. Pack 8 is host-tested, not yet tested on physical hardware. See [installation and recovery](INSTALLATION.md).
+
+## More sounds
+
+32 factory sounds are embedded. The full 47-sound collection can be downloaded from [the repository](https://github.com/dzwerg/VL-1-Field/blob/master/field/PRESETS.md).
