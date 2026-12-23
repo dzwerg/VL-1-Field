@@ -218,7 +218,8 @@ extern "C" int dz_input(const Op1fInput* e) {
     bool shifted = e->shift || e->what == OP1F_DOWN_SHIFT;
     // Unshifted Help is ours only when one of our own pages is visible.
     // The matching up goes back to this card even after navigation.
-    if (e->key == 0) {
+    // Encoder TURN uses indices 0..3, including blue at 0. Help uses key events only.
+    if (e->key == 0 && e->what != OP1F_TURN) {
         if (e->what == OP1F_UP && helpHeld) { helpHeld = 0; return 1; }
         bool ownSynth = e->mine && !e->mode && flags == OP1F_SHOWN_UP && slot < 8;
         bool ownSeq = e->mine && e->mode == 7 && seqFlags == OP1F_SHOWN_UP;

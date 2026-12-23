@@ -1,5 +1,13 @@
 # Testbericht für DZ VL1 FIELD
 
+## Pack 6 – Korrektur blauer Encoder
+
+Hardware-Rückmeldung zu Pack 5: Popup und Parameterreaktion am blauen Encoder fehlen. Ursache: Help-Taste und Encoder TURN benutzen beide Index 0. Die Help-Weiterleitung betrachtet jetzt ausschließlich Nicht-TURN-Ereignisse. Keine DSP- oder Transportänderung.
+
+- UI-Test verwendet nun stets aktive CHECK-Prüfungen (auch bei NDEBUG). Der Test reproduziert den Fehler am ersten blauen TURN mit der unveränderten Pack-5-Quelle und besteht mit der Korrektur für alle zwölf Parameter, einschließlich Shift-Blau und Patch-Blau. Popup-Timeout, Retrigger, Help und Zeichnungsgrenzen ebenfalls bestanden. Der vorige Pack-5-Test hatte den Fehler nicht erkannt.
+- Blackfin-Build und Pack-Prüfung mit demselben lokalen SDK und derselben Toolchain wie Pack 5 bestanden. 41.756 Byte, SHA-256 `85e9baa94ef5667d51b1d02860d29fca999db784616ff0f6538c0816e4f8b167`. Alle 16 Symbolimporte und das Ziel-OS unverändert.
+- Hardwaretest des korrigierten Packs steht aus.
+
 ## Pack 5 – Vollbild-LCD, Parameter-Popup und Help
 
 - Blackfin-Build unter Windows (lokales open-field SDK `0b68742684577bb3079f52a936a1e540cb945b2f`, Base 79; originaler Blackfin-Compiler); Tabellen mit Zig C++ 0.14.1 erzeugt. Pack-Formatprüfung und Relokationskontrolle bestanden.
