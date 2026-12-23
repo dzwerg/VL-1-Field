@@ -1,4 +1,12 @@
-# Testbericht für DZ VL1 FIELD
+# Testbericht für VL-1 Field
+
+## Pack 7 – v1.0.0
+
+- Native Blackfin build and pack validation passed; 41,836 bytes, SHA-256 `b15c4a9acaa2c5d311523474e8204d628a4e9b463a866fba735e638ff759c3f4`.
+- Host UI: all 12 encoder popups, retrigger, timeout, rollover, page reset, help scope and drawing bounds passed.
+- Registered IDs: `vl1field`, `vl-1-onekey`, `vl1field-rec`; 18 presets; 30,000 cycles per voice, 64 bytes per voice.
+- DSP and melody logic unchanged from Pack 6. Pack 6 was accepted by the maintainer on hardware; Pack 7 has not yet been hardware-tested.
+
 
 ## Pack 6 – Korrektur blauer Encoder
 

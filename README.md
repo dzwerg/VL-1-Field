@@ -1,12 +1,17 @@
-# DZ VL1 FIELD
+# VL-1 Field
 
-Nativer Synthesizer für [open-field](https://github.com/LaP0573/open-field) auf dem OP-1 Field. Der Port liegt vollständig unter [field/](field/). Die Desktop-Version bleibt unverändert.
+A native, VL-1-inspired synthesizer and universal OneKey melody sequencer for Teenage Engineering OP-1 Field running [open-field](https://github.com/LaP0573/open-field).
 
-**Pack 6** enthält den Synth `dzvl1` und den universellen Synth-Sequencer [vl1-keys](field/README.md#melodie-aufnehmen-und-spielen) mit 100 Noten. Über **Shift + Sequencer** lässt sich One-Key-Playback auch für andere Synth-Engines einschalten. Der DSP enthält unverändert den [Piano-Fix aus Pack 2](field/TEST-REPORT.md#piano-über-den-gesamten-midi-bereich). Vollbild-Retro-LCD, temporäre Encoder-Wertfenster und kontextabhängige Help-Blase. Blackfin-Build und UI-Hosttest sind bestanden. Der Gerätetest dieser Version steht aus.
+**Version 1.0.0 (Pack 7)** · [Download vl1field.pack](field/vl1field.pack?raw=true) · [Installation](field/INSTALLATION.md) · [Manual](field/manual.md) · [Tests](field/TEST-REPORT.md)
 
+- Ten synthesized waveforms, classic eight-digit ADSR programming, 18 presets and a randomizer.
+- Full-screen retro LCD, temporary encoder-value popups and contextual help.
+- **VL-1 OneKey**: record up to 100 notes, loop playback, and advance notes with LIFT/DROP on compatible synths.
+- Native Blackfin DSP, no samples or computer needed during use. Mono by default; six-voice operation remains experimental.
 
+Pack 7 uses new engine and preset identifiers. Back up your patches and remove the previous `dzvl1.pack` before installing. Pack 6 was tested on the device by the maintainer; Pack 7 has passed build, pack validation and UI host tests, but has not yet been device-tested.
 
-[Pack herunterladen](https://raw.githubusercontent.com/dzwerg/VL1-emulator/feature/vl1-field/field/dzvl1.pack) · [Spielanleitung und Build](field/README.md) · [Installation](field/INSTALLATION.md) · [Testbericht](field/TEST-REPORT.md)
+Thanks to PolyValens, Jean Pierre Cimalando, the linuxmao-org VL1-emulator contributors and the open-field developers. See [third-party notices](field/THIRD-PARTY-NOTICES.md). The original desktop source and its licensing remain intact below.
 
 ---
 

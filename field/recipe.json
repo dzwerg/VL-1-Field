@@ -1,11 +1,11 @@
 {
-  "name": "dzvl1", "version": 6, "interface": 1, "build": "build_dzvl1",
-  "sources": ["engine.cpp", "dzvl1_card.s"], "named": true, "sum": true,
+  "name": "vl1field", "version": 7, "interface": 1, "build": "build_vl1field",
+  "sources": ["engine.cpp", "vl1field_card.s"], "named": true, "sum": true,
   "card": {
     "level": 10, "frame": "dz_frame", "input": "dz_input",
     "pick": null, "pictures": false, "folders": [],
     "asks": [{
-      "kind": "engine", "name": "dzvl1", "stereo": false,
+      "kind": "engine", "name": "vl1field", "label": "vl-1 field", "stereo": false,
       "cycles": 30000, "voice_bytes": 64, "voice_align": 4,
       "render": "dz_render", "reset": null, "shown": "dz_shown",
       "params": [
@@ -25,11 +25,11 @@
         {"name":"output", "low":0, "high":100, "start":80}
       ]
     }, {
-      "kind": "sequencer", "name": "vl1-keys", "synth_only": true, "all_midi": true,
+      "kind": "sequencer", "name": "vl-1-onekey", "label": "vl-1-onekey", "synth_only": true, "all_midi": true,
       "tick": "dz_tick", "key": null, "run": "dz_run", "octave": null,
       "playing": "dz_playing", "shown": "dz_seq_shown"
     }, {
-      "kind": "notes", "name": "vl1-rec", "note": "dz_hear"
+      "kind": "notes", "name": "vl1field-rec", "note": "dz_hear"
     }]
   }
 }

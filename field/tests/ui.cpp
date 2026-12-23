@@ -11,7 +11,7 @@
 #include "build_r6e_card.h"
 #undef static_assert
 #include "engine.cpp"
-extern "C" const Op1fCard op1f_card_dzvl1 = {};
+extern "C" const Op1fCard op1f_card_vl1field = {};
 static const Op1fCard other = {};
 static int vals[12]={0,0,4,5,3,2,0,0,0,0,4,80};
 static bool clipped, hit, help;
@@ -27,7 +27,7 @@ extern "C" void op1f_paint_box(void*,int x,int y,int w,int h,unsigned){
 }
 extern "C" int op1f_paint_text(void* c,int x,int y,const char* s,unsigned color,int size){
     if (!std::strcmp(s,expected)) hit=true;
-    if (!std::strcmp(s,"ENCODER HELP") || !std::strcmp(s,"VL1-KEYS HELP")) help=true;
+    if (!std::strcmp(s,"ENCODER HELP") || !std::strcmp(s,"VL-1 ONEKEY HELP")) help=true;
     int w=6*int(std::strlen(s))*size;
     op1f_paint_box(c,x,y,w,7*size,color);
     return w;
@@ -41,7 +41,7 @@ extern "C" int op1f_more_set(const Op1fCard*,unsigned,unsigned,unsigned i,int v)
 static bool key(unsigned k,unsigned what,unsigned mode=0,unsigned mine=1,unsigned shift=0,int delta=0){
     Op1fInput e={};e.bytes=sizeof(e);e.key=k;e.what=what;e.mode=mode;e.mine=mine;e.shift=shift;e.turn=delta;return dz_input(&e);
 }
-static void frame(unsigned ms,unsigned mode=0,const Op1fCard* c=&op1f_card_dzvl1,unsigned shift=0){
+static void frame(unsigned ms,unsigned mode=0,const Op1fCard* c=&op1f_card_vl1field,unsigned shift=0){
     hit=help=false;
     Op1fFrame f={};f.bytes=sizeof(f);f.ms=ms;f.mode=mode;f.page=c;f.canvas=&f;f.shift=shift;dz_frame(&f);
     CHECK(!clipped);
@@ -53,14 +53,14 @@ int main(){
         if (i==8) {CHECK(key(57,OP1F_DOWN));CHECK(key(57,OP1F_DOWN));}
         expected=labels[i];
         unsigned shift=i>=4&&i<8;
-        frame(ms,0,&op1f_card_dzvl1,shift);
+        frame(ms,0,&op1f_card_vl1field,shift);
         CHECK(!hit);
         CHECK(key(i&3,OP1F_TURN,0,1,shift,1024));
-        frame(ms+10,0,&op1f_card_dzvl1,shift);CHECK(hit && popupIndex==i);
-        frame(ms+1509,0,&op1f_card_dzvl1,shift);CHECK(hit);
+        frame(ms+10,0,&op1f_card_vl1field,shift);CHECK(hit && popupIndex==i);
+        frame(ms+1509,0,&op1f_card_vl1field,shift);CHECK(hit);
         CHECK(key(i&3,OP1F_TURN,0,1,shift,1024)); // also at the upper limit
-        frame(ms+1510,0,&op1f_card_dzvl1,shift);CHECK(hit);
-        frame(ms+3010,0,&op1f_card_dzvl1,shift);CHECK(!hit);
+        frame(ms+1510,0,&op1f_card_vl1field,shift);CHECK(hit);
+        frame(ms+3010,0,&op1f_card_vl1field,shift);CHECK(!hit);
         ms+=4000;
     }
     CHECK(key(0,OP1F_DOWN));frame(ms);CHECK(help);

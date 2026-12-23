@@ -2,7 +2,7 @@
 
 ## Systemgrenze
 
-`field/engine.cpp` ist der einzige für Blackfin kompilierte C++-Übersetzungsbaustein. Dazu kommt die von open-field erzeugte Card-Assembly. Die Card registriert einen Synth (Level 10, Mono-Ausgabekanal pro Stimme), den Synth-Sequencer `vl1-keys` und den Notenempfänger `vl1-rec`. Sie importiert die Erweiterung `op1f_more_1`. Das Pack installiert keine Firmware-Patches und enthält keine Firmwaredaten. Der Host benötigt beim Bauen keinen DPF-Checkout.
+`field/engine.cpp` ist der einzige für Blackfin kompilierte C++-Übersetzungsbaustein. Dazu kommt die von open-field erzeugte Card-Assembly. Die Card registriert einen Synth (Level 10, Mono-Ausgabekanal pro Stimme), den Synth-Sequencer `vl-1-onekey` und den Notenempfänger `vl1field-rec`. Sie importiert die Erweiterung `op1f_more_1`. Das Pack installiert keine Firmware-Patches und enthält keine Firmwaredaten. Der Host benötigt beim Bauen keinen DPF-Checkout.
 
 Der Fork und [linuxmao-org/VL1-emulator](https://github.com/linuxmao-org/VL1-emulator/tree/892545cfb22e7dee94358f735e5d2291f19cc2ea) standen bei der Analyse beide auf `892545cfb22e7dee94358f735e5d2291f19cc2ea`. Die ursprünglichen DSP-Dateien bleiben für den Vergleich erhalten. Desktop-Audioanbindung, Desktop-UI, Rechner, Rhythmus und der ursprüngliche Sequencer entfallen im Pack.
 
@@ -60,12 +60,15 @@ Die [Level-5-API](https://github.com/LaP0573/open-field/blob/f48a45de6170eb35a0a
 
 ## Preset-Vertrag
 
-Die ersten acht Werte sind native `knobs` in der Reihenfolge des VL1-Codes. Die Base speichert den Träger `dsynth` mit `op1f_engine` gleich `dzvl1`. Bei der Erzeugung sind die Reglerwörter auf 0…32767 skaliert. Das Feld `adsr` der JSON-Datei gehört zum OP-1 und steuert unter anderem den Spielmodus. Die acht VL1-Ziffern liegen separat.
+Die ersten acht Werte sind native `knobs` in der Reihenfolge des VL1-Codes. Die Base speichert den Träger `dsynth` mit `op1f_engine` gleich `vl1field`. Bei der Erzeugung sind die Reglerwörter auf 0…32767 skaliert. Das Feld `adsr` der JSON-Datei gehört zum OP-1 und steuert unter anderem den Spielmodus. Die acht VL1-Ziffern liegen separat.
 
 Anstelle des älteren eigenen `keeps`-Formats der Referenz nutzt die Card die [More-API](https://github.com/LaP0573/open-field/blob/b31dea4376602dde141de8d6001ef9d196b19e75/docs/more-values.md). Die Reihenfolge Oktave, Cent, Clock und Ausgang ist dauerhaft festgelegt. Neue Werte dürfen nur hinten angehängt werden. Ein gespeicherter Ausschnitt kann so aussehen.
 
 ```json
-{"op1f_engine":"dzvl1","op1f_more":{"engine":{"name":"dzvl1","values":[-1,23,-8,100]}}}
+{"op1f_engine":"vl1field","op1f_more":{"engine":{"name":"vl1field","values":[-1,23,-8,100]}}}
 ```
 
 Die eingebetteten Werks-JSONs verwenden die vom Pack-Tool erlaubten Soundfelder. Die vier Zusatzwerte kommen beim Erstladen aus dem Rezept. Sobald ein Sound gespeichert wird, schreibt die Base das zusätzliche Feld. Der Audiopfad greift nur auf die Werte im erweiterten Voice-Block zu. Ein zu kurzer Block liefert Stille.
+
+
+Pack 7 renamed the engine, sequencer and note receiver. Older packs used `dzvl1`, `vl1-keys` and `vl1-rec`; no automatic migration is provided.

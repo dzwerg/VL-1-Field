@@ -1,12 +1,12 @@
-# DZ VL1 FIELD
+# VL-1 Field
 
-[dzvl1.pack](dzvl1.pack) ist eine native Synth-Engine für open-field, gebaut für das Profil OP-1 Field OS 1.7.3+0. Sie enthält fünf klassische VL1-Instrumente, den leeren ADSR-Speicher und zwölf neue Klänge. Die sieben Pulsformen und drei Electro-Varianten entstehen synthetisch. Die Engine braucht beim Spielen weder Samples noch einen Computer.
+[vl1field.pack](vl1field.pack) ist eine native Synth-Engine für open-field, gebaut für das Profil OP-1 Field OS 1.7.3+0. Sie enthält fünf klassische VL1-Instrumente, den leeren ADSR-Speicher und zwölf neue Klänge. Die sieben Pulsformen und drei Electro-Varianten entstehen synthetisch. Die Engine braucht beim Spielen weder Samples noch einen Computer.
 
-**Pack 6** enthält außerdem [vl1-keys](#melodie-aufnehmen-und-spielen). Dieser Sequencer spielt die jeweils gewählte Synth-Engine über die Notenschnittstelle von open-field. Die Bandbegrenzung des Piano-Pulses aus Pack 2 bleibt erhalten. Der [Vergleich mit der Originalengine](TEST-REPORT.md#piano-über-den-gesamten-midi-bereich) umfasst alle 128 MIDI-Noten. Der Gerätetest dieser Version steht aus. Vor dem Einsatz [Installation und Wiederherstellung](INSTALLATION.md) lesen. Für den ersten Versuch empfiehlt sich das Preset **piano**. Die Bank startet in Mono. Poly mit bis zu sechs Stimmen ist experimentell.
+**Pack 7 (v1.0.0)** enthält außerdem [vl-1-onekey](#melodie-aufnehmen-und-spielen). Dieser Sequencer spielt die jeweils gewählte Synth-Engine über die Notenschnittstelle von open-field. Die Bandbegrenzung des Piano-Pulses aus Pack 2 bleibt erhalten. Der [Vergleich mit der Originalengine](TEST-REPORT.md#piano-über-den-gesamten-midi-bereich) umfasst alle 128 MIDI-Noten. Pack 6 wurde vom Maintainer am Gerät getestet; der Gerätetest des umbenannten Pack 7 steht aus. Vor dem Einsatz [Installation und Wiederherstellung](INSTALLATION.md) lesen. Für den ersten Versuch empfiehlt sich das Preset **piano**. Die Bank startet in Mono. Poly mit bis zu sechs Stimmen ist experimentell.
 
 ## Spielen und Programmieren
 
-Im Synth-Modus öffnet Shift + T1 die Engine-Liste. Dort `dzvl1` wählen. Für die vorbereiteten Sounds Shift + 1–8 drücken und den Ordner `dzvl1` wählen. T1 zeigt die Pulsform und den achtstelligen VL1-Code auf einem durchgehenden Retro-LCD. Eine Encoder-Raste bewegt eine Ziffer. Beim Drehen jedes Encoders erscheint ein farblich markiertes Fenster mit Parameter und eingestelltem Wert; nach 1,5 Sekunden ohne Drehbewegung verschwindet es. Help ohne Shift gedrückt halten, um die aktuelle Encoder-Belegung zu sehen.
+Im Synth-Modus öffnet Shift + T1 die Engine-Liste. Dort `vl1field` wählen. Für die vorbereiteten Sounds Shift + 1–8 drücken und den Ordner `vl1field` wählen. T1 zeigt die Pulsform und den achtstelligen VL1-Code auf einem durchgehenden Retro-LCD. Eine Encoder-Raste bewegt eine Ziffer. Beim Drehen jedes Encoders erscheint ein farblich markiertes Fenster mit Parameter und eingestelltem Wert; nach 1,5 Sekunden ohne Drehbewegung verschwindet es. Help ohne Shift gedrückt halten, um die aktuelle Encoder-Belegung zu sehen.
 
 | T1-Seite | Blau | Ocker | Grau | Rot |
 | --- | --- | --- | --- | --- |
@@ -23,11 +23,11 @@ Die obere Zeile zeigt die Seite und den Transport. Die feste Encoder-Leiste entf
 
 ## Melodie aufnehmen und spielen
 
-1. Im Synth-Modus einen beliebigen Klang wählen, auch von einem eingebauten Synth oder einem anderen open-field-Pack. **Shift + Sequencer** öffnet die Sequencer-Liste. Mit Blau **vl1-keys** wählen und per Klick auf Blau oder mit der Sequencer-Taste einschalten.
+1. Im Synth-Modus einen beliebigen Klang wählen, auch von einem eingebauten Synth oder einem anderen open-field-Pack. **Shift + Sequencer** öffnet die Sequencer-Liste. Mit Blau **vl-1-onekey** wählen und per Klick auf Blau oder mit der Sequencer-Taste einschalten.
 2. Vor REC auf der Sequencer-Seite **STOP** im LCD prüfen. Die LCD-Vollbildanzeige zeigt den aktuellen Ton, seine Position, die Anzahl gespeicherter Noten und bis zu 16 Anschläge in Spielreihenfolge. Help gedrückt halten, um die Transporttasten anzuzeigen. Die Bedientasten bleiben auf den Synth-Seiten T1 bis T4 aktiv. Bei **SEQ OFF** bleiben die normalen Tape-Funktionen des OP-1 aktiv.
 3. **REC** kurz drücken, die Melodie spielen und **STOP** drücken. **PLAY** startet die Schleife. Alternativ bei gestopptem Transport **LIFT** und **DROP** im eigenen Rhythmus spielen.
 
-| Taste ohne Shift im Synth-Modus | Funktion bei eingeschaltetem vl1-keys |
+| Taste ohne Shift im Synth-Modus | Funktion bei eingeschaltetem vl-1-onekey |
 | --- | --- |
 | REC | Beginnt eine neue Aufnahme und ersetzt die bisherige Melodie sofort. |
 | PLAY | Schließt eine laufende Aufnahme ab und spielt ab Anfang in Schleife. Bei leerem Speicher bleibt der Transport stehen. |
@@ -40,9 +40,9 @@ Bei ONE KEY bestimmt die Haltedauer der Taste die Notenlänge. Loslassen löst d
 
 **Klang wechseln.** Bei einer Soundtaste oder Shift + T1 beendet das Pack die laufende Aufnahme oder Wiedergabe und gibt gehaltene Sequencer-Noten frei. Die Melodie und die Position im One-Key-Spiel bleiben erhalten. Nach dem Wechsel startet PLAY die Schleife von vorn. Ein einfacher Seitenwechsel zwischen T1 bis T4 und der eigenen Sequencer-Seite unterbricht das Spiel nicht.
 
-Außerhalb des Synth-Modus, mit Shift oder bei ausgeschaltetem `vl1-keys` gelten die normalen OP-1-Funktionen. Auch LIFT und DROP bei leerem Speicher oder während REC und PLAY bleiben frei. Die Wiedergabe sendet keine zusätzlichen MIDI-Noten nach außen.
+Außerhalb des Synth-Modus, mit Shift oder bei ausgeschaltetem `vl-1-onekey` gelten die normalen OP-1-Funktionen. Auch LIFT und DROP bei leerem Speicher oder während REC und PLAY bleiben frei. Die Wiedergabe sendet keine zusätzlichen MIDI-Noten nach außen.
 
-**Bei Tastenkonflikten** die eigene Seite von `vl1-keys` benutzen. open-field bietet Eingaben zuerst dem Pack mit der sichtbaren Seite an. Wenn eine andere Synth-Oberfläche selbst eine Taste belegt, kann sie das Ereignis vorher abfangen.
+**Bei Tastenkonflikten** die eigene Seite von `vl-1-onekey` benutzen. open-field bietet Eingaben zuerst dem Pack mit der sichtbaren Seite an. Wenn eine andere Synth-Oberfläche selbst eine Taste belegt, kann sie das Ereignis vorher abfangen.
 
 ## VL1-Code
 
@@ -73,6 +73,6 @@ python field/field.py ../open-field
 
 Der Fetch-Schritt ist für unterstützte Download-Hosts wie Windows x64 gedacht. Linux x64 hat an diesem Stand kein vorgefertigtes Linux-Archiv. Dort die [Linux-Bauanleitung](https://github.com/etcetc000/open-xy/blob/f10f6bdc397b2766bb02ee68041687fcc478bdd1/docs/toolchain.md) verwenden oder die im [Testbericht](TEST-REPORT.md) beschriebene Windows-Toolchain unter Wine bereitstellen.
 
-Das Skript erzeugt die Tabellen, Preset-JSONs und Card-Assembly in `field/build/`, ruft `card`, `build3` und `check` auf und schreibt bei Erfolg `field/build/dzvl1.pack`. Das eingecheckte [Pack](dzvl1.pack) bleibt dabei unverändert. Für eine neue Bank muss die Pack-Version steigen, damit die Base fehlende Sounds erneut anlegt.
+Das Skript erzeugt die Tabellen, Preset-JSONs und Card-Assembly in `field/build/`, ruft `card`, `build3` und `check` auf und schreibt bei Erfolg `field/build/vl1field.pack`. Das eingecheckte [Pack](vl1field.pack) bleibt dabei unverändert. Für eine neue Bank muss die Pack-Version steigen, damit die Base fehlende Sounds erneut anlegt.
 
 [Architektur](ARCHITECTURE.md) · [Messungen](DSP-PERFORMANCE.md) · [Tests](TEST-REPORT.md) · [MIT-Lizenz](LICENSE) · [Dank und Drittanbieter](THIRD-PARTY-NOTICES.md)

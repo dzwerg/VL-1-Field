@@ -4,7 +4,7 @@
 #include "melody.h"
 
 using namespace vl;
-extern "C" const Op1fCard op1f_card_dzvl1 OP1F_NAMED("op1f_card_dzvl1");
+extern "C" const Op1fCard op1f_card_vl1field OP1F_NAMED("op1f_card_vl1field");
 extern "C" void dz_render(const Op1fVoiceBlock*) OP1F_NAMED("dz_render");
 extern "C" void dz_shown(unsigned, unsigned) OP1F_NAMED("dz_shown");
 extern "C" void dz_frame(const Op1fFrame*) OP1F_NAMED("dz_frame");
@@ -32,7 +32,7 @@ extern "C" int dz_playing(unsigned) OP1F_NAMED("dz_playing");
 extern "C" void dz_seq_shown(unsigned,unsigned) OP1F_NAMED("dz_seq_shown");
 
 namespace {
-const Op1fCard* const card = &op1f_card_dzvl1;
+const Op1fCard* const card = &op1f_card_vl1field;
 Melody song;
 volatile unsigned seqFlags, playing;
 bool outside, pendingOff;
@@ -313,7 +313,7 @@ extern "C" void dz_frame(const Op1fFrame* now) {
     if (!(flags & OP1F_SHOWN_UP) || now->mode) return;
     int values[12];
     if (flags & OP1F_SHOWN_OFF)
-        op1f_paint_text(now->canvas,20,90,"DZ VL1 FIELD OFF",colors[3],3);
+        op1f_paint_text(now->canvas,20,90,"VL-1 FIELD OFF",colors[3],3);
     else if (edit(slot,now->ms,values)) {
         unsigned p = bank(now->shift);
         draw(now->canvas,p,values);

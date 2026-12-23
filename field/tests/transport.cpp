@@ -9,10 +9,10 @@ extern "C" volatile u32 op1f_usage_seq[256];
 volatile u32 op1f_usage_seq[256];
 #include "seq_sim_r5.h"
 
-extern "C" const Op1fCard op1f_card_dzvl1, op1f_card_fold;
+extern "C" const Op1fCard op1f_card_vl1field, op1f_card_fold;
 extern "C" void op1f_log(int,const char*,int,const char*,...) {}
 extern "C" const unsigned op1f_level_10 = 1, op1f_more_1 = 1;
-static const Op1fCard& pack = op1f_card_dzvl1;
+static const Op1fCard& pack = op1f_card_vl1field;
 static const Op1fEngine& engine = *static_cast<const Op1fEngine*>(pack.asks[0].what);
 static const Op1fEngine& fold = *static_cast<const Op1fEngine*>(op1f_card_fold.asks[0].what);
 static const Op1fSequencer& keys = *static_cast<const Op1fSequencer*>(pack.asks[1].what);
@@ -95,7 +95,7 @@ static void playFold(unsigned pitch, unsigned velocity) {
 static void pulses(int n) { while(n-->0) sim_seq_pulse(); }
 
 int main() {
-    assert(pack.ask_count==3 && pack.version==6 && keys.head.flags==3);
+    assert(pack.ask_count==3 && pack.version==7 && keys.head.flags==3);
     int seq=sim_seq_add(&pack,1);
     // A native synth. No DZ engine shown call at all.
     show(0);

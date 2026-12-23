@@ -27,16 +27,16 @@ def run(*cmd):
 
 bank = json.loads((ROOT / "bank.json").read_text())
 assert len(bank) >= 16 and len(set(bank.values())) == len(bank)
-info, body, _ = pack_build.parse3((BUILD / "dzvl1.pack").read_bytes())
+info, body, _ = pack_build.parse3((BUILD / "vl1field.pack").read_bytes())
 base, _, _ = pack_build.parse3((sdk / "builder/base.pack").read_bytes())
 assert info["os_id"] == base["os_id"] and info["entries"] == 0
 assert set(dict(info["lists"]["imports"])) <= set(dict(base["lists"]["exports"]))
-assert info["name"] == "dzvl1"
+assert info["name"] == "vl1field"
 for name, code in bank.items():
     text = (BUILD / (name+".json")).read_bytes()
     assert text in body and len(text)<=2048
     sound = json.loads(text)
-    assert sound["op1f_engine"] == "dzvl1" and sound["name"] == name
+    assert sound["op1f_engine"] == "vl1field" and sound["name"] == name
     assert sound["type"] == "dsynth" and sound["adsr"][4]//4096 == 1
     # Base value_of for documented 0..32767 dsynth rows. The Q16
     # ratio is rounded up, then multiplied and truncated.
@@ -45,7 +45,7 @@ for name, code in bank.items():
 # Relocate the actual pack behind the published base and compare every
 # linked byte against the Blackfin linker, including actual import addresses.
 pack_build.use_profile(json.loads((sdk / "profiles/op1f-1.7.3.json").read_text()))
-files = [(sdk / "builder/base.pack").read_bytes(), (BUILD / "dzvl1.pack").read_bytes()]
+files = [(sdk / "builder/base.pack").read_bytes(), (BUILD / "vl1field.pack").read_bytes()]
 places = pack_build.places_of(files)
 symbols = pack_build.offered_names([pack_build.parse(f) for f in files], places)
 objects = pack_build.recipe_objects(pack_build.read_recipe(BUILD / "recipe.json"),
@@ -84,7 +84,7 @@ run(sys.executable, "tests/spectrum.py")
 if config.transport:
     cc32 = [os.environ.get("CXX32","g++"), "-std=c++14", "-m32", "-O2"]
     run(*cc32, "-c", "-ffreestanding", sdk/"module/build_r6b_paint.cpp", "-o","build/paint.o")
-    run(*cc32, "-c","build/dzvl1_card.s","-o","build/card-host.o")
+    run(*cc32, "-c","build/vl1field_card.s","-o","build/card-host.o")
     fold = sdk/"examples/fold"
     run(*cc32, "-c", fold/"fold_card.s", "-o","build/fold-card.o")
     run(*cc32, "-DOP1F_HOST", "-static", "-I.", "-Ibuild", "-I", sdk/"module",

@@ -6,7 +6,7 @@ const unsigned shell = OP1F_COLOUR(27,31,34), ivory = OP1F_COLOUR(231,233,217);
 const unsigned colors[] = {OP1F_COLOUR(107,188,249), OP1F_COLOUR(236,175,84),
                            OP1F_COLOUR(187,194,201), OP1F_COLOUR(255,103,76)};
 
-void panel(void* c, const char* pageName, const char* title="DZ VL1 FIELD") {
+void panel(void* c, const char* pageName, const char* title="VL-1 FIELD") {
     op1f_paint_box(c,0,0,480,224,shell);
     op1f_paint_box(c,8,7,464,210,edge);
     op1f_paint_box(c,10,10,460,204,glass);
@@ -81,7 +81,7 @@ void transport(void* c) {
     unsigned count=state.count, pos=state.pos;
     if (!state.enabled) {
         op1f_paint_text(c,255,177,"SHIFT + SEQ",ink,1);
-        op1f_paint_text(c,255,190,"VL1-KEYS",ink,2);
+        op1f_paint_text(c,255,190,"VL-1 ONEKEY",ink,2);
         return;
     }
     op1f_paint_text(c,255,169,count == Melody::Capacity ? "FULL" : "MEMORY",ink,1);
@@ -135,7 +135,7 @@ void drawValue(void* c, unsigned i, int d) {
 // views contain no permanent encoder descriptions.
 void drawHelp(void* c, unsigned p, bool seq) {
     bubble(c,21,44,438,158,ink);
-    op1f_paint_text(c,36,64,seq ? "VL1-KEYS HELP" : "ENCODER HELP",ink,2);
+    op1f_paint_text(c,36,64,seq ? "VL-1 ONEKEY HELP" : "ENCODER HELP",ink,2);
     if (seq) {
         static const char keys[][10] = {"REC","PLAY","STOP","LIFT/DROP"};
         static const char action[][25] = {"RECORD NEW MELODY","PLAY LOOP","STOP / RESET","PLAY NEXT NOTE"};
@@ -189,7 +189,7 @@ void sequenceWindow(void* c, const Position& s) {
 
 void drawSequencer(void* c) {
     Position s=position();
-    panel(c,"SYNTH SEQUENCER","VL1-KEYS");
+    panel(c,"SYNTH SEQUENCER","VL-1 ONEKEY");
     indicator(c,s);
     op1f_paint_text(c,24,52,"NOTE",ink,1);
     char note[6]="---";

@@ -1,6 +1,6 @@
 # Lizenzen und Danksagung
 
-DZ VL1 FIELD steht unter der [MIT-Lizenz](LICENSE). Die bestehenden Lizenzen außerhalb von `field/` bleiben unverändert. Bei Weitergabe des Packs bitte diese Hinweise und die Lizenz beilegen.
+VL-1 Field steht unter der [MIT-Lizenz](LICENSE). Die bestehenden Lizenzen außerhalb von `field/` bleiben unverändert. Bei Weitergabe des Packs bitte diese Hinweise und die Lizenz beilegen.
 
 ### VL1-Emulator
 

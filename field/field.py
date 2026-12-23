@@ -22,7 +22,7 @@ def load(name):
 def preset(name, code):
     if len(code) != 8 or not code.isascii() or not code.isdigit():
         raise ValueError(f"{name}: expected eight decimal digits")
-    return dict(op1f_engine="dzvl1", name=name, synth_version=3, type="dsynth",
+    return dict(op1f_engine="vl1field", name=name, synth_version=3, type="dsynth",
                 knobs=[round(int(d)*32767/9) for d in code],
                 adsr=[64, 8192, 32767, 4096, 6144, 4096, 6144, 18000],
                 octave=0, fx_active=False, fx_type="delay",
@@ -57,10 +57,10 @@ def pack(sdk):
         subprocess.run([sys.executable, "-I", "tools/pack_build.py", *args],
                        cwd=sdk, check=True)
     recipe = BUILD / "recipe.json"
-    card = BUILD / "dzvl1_card.s"
+    card = BUILD / "vl1field_card.s"
     tool("card", "--recipe", recipe, "--out", card)
     with tempfile.TemporaryDirectory(dir=BUILD) as folder:
-        result = Path(folder) / "dzvl1.pack"
+        result = Path(folder) / "vl1field.pack"
         tool("build3", "--recipe", recipe, "--build-dir", BUILD,
              "--profile", "profiles/op1f-1.7.3.json", "--out", result)
         tool("check", "--pack", result)

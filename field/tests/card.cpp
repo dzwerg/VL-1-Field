@@ -28,8 +28,8 @@ extern "C" void dz_render(const Op1fVoiceBlock*);
 extern "C" void dz_shown(unsigned,unsigned);
 extern "C" int dz_input(const Op1fInput*);
 extern "C" void dz_frame(const Op1fFrame*);
-extern "C" const Op1fCard op1f_card_dzvl1 = {
-    OP1F_CARD_MARK,64,10,1,"dzvl1",dz_frame,0,0,dz_input,0,0,&ask,1
+extern "C" const Op1fCard op1f_card_vl1field = {
+    OP1F_CARD_MARK,64,10,1,"vl1field",dz_frame,0,0,dz_input,0,0,&ask,1
 };
 
 static int knobs[8], drawings, clipped;
@@ -59,7 +59,7 @@ extern "C" int op1f_param_set(const Op1fCard*,unsigned,unsigned,unsigned i,int v
 #define CHECK(c) do { if (!(c)) return __LINE__; } while (0)
 static int run() {
     table.engine.head.bytes = sizeof(table);
-    const char name[] = "dzvl1";
+    const char name[] = "vl1field";
     for (int i=0;i<6;++i) table.engine.head.name[i] = name[i];
     table.engine.count = 8;
     for (int i=0;i<8;++i) {
@@ -69,14 +69,14 @@ static int run() {
     table.more.count = 4;
     table.more.values = extra;
     op1f_cards_2.count = 1;
-    op1f_cards_2.slots[0].card = &op1f_card_dzvl1;
+    op1f_cards_2.slots[0].card = &op1f_card_vl1field;
     op1f_cards_2.slots[0].first = 8;
     op1f_cards_2.slots[0].end = 0xfffffff0u;
     op1f_more_ride(0,0,&table,OP1F_MORE_PICKED);
     dz_shown(0,OP1F_SHOWN_UP);
     Op1fFrame frame = {};
     frame.bytes = sizeof(frame);
-    frame.page = &op1f_card_dzvl1;
+    frame.page = &op1f_card_vl1field;
     frame.canvas = &frame;
     Op1fInput e = {};
     e.bytes = sizeof(e);
